@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_IMAGES,
   FINISH_ABBR,
-  formatINR,
   HardwareProduct,
   ProductAttributeVariant,
   QuoteStatus,
@@ -58,7 +57,6 @@ export function AdminDashboardView() {
   const [editingSku, setEditingSku] = useState<string | null>(null);
   const [prodName, setProdName] = useState('');
   const [prodSku, setProdSku] = useState('');
-  const [prodRate, setProdRate] = useState('1950');
   const [prodCatSlug, setProdCatSlug] = useState(categories[0]?.slug ?? 'locks');
   const [prodDesc, setProdDesc] = useState('');
   const [prodImage, setProdImage] = useState(BRAND_IMAGES.prodMortiseHandle);
@@ -105,7 +103,6 @@ export function AdminDashboardView() {
     setModalError(null);
     setProdName('');
     setProdSku('');
-    setProdRate('1950');
     setProdCatSlug(categories[0]?.slug ?? 'locks');
     setProdDesc('');
     const defaultImg = BRAND_IMAGES.prodMortiseHandle;
@@ -125,7 +122,7 @@ export function AdminDashboardView() {
         attributeValue: 'Satin Brass',
         variantImage: BRAND_IMAGES.prodConcealedHinge,
         skuSuffix: 'SB',
-        priceDeltaInr: 150,
+        priceDeltaInr: 0,
       },
     ]);
     setProductModalOpen(true);
@@ -136,7 +133,6 @@ export function AdminDashboardView() {
     setModalError(null);
     setProdName(product.name);
     setProdSku(product.sku);
-    setProdRate(String(product.unitRateInr));
     setProdCatSlug(product.category);
     setProdDesc(product.description);
     setProdImage(product.image);
@@ -202,7 +198,6 @@ export function AdminDashboardView() {
     setModalError(null);
     setSavingProduct(true);
     try {
-      const parsedRate = Number.parseInt(prodRate, 10);
       const selectedCategory =
         categories.find((c) => c.slug === prodCatSlug) ?? categories[0];
       const categoryLabel = selectedCategory?.label ?? 'Door Locks';
@@ -216,9 +211,7 @@ export function AdminDashboardView() {
           attributeValue: a.attributeValue.trim(),
           skuSuffix: a.skuSuffix?.trim() || undefined,
           variantImage: a.variantImage || prodImage,
-          priceDeltaInr: Number.isFinite(Number(a.priceDeltaInr))
-            ? Math.round(Number(a.priceDeltaInr))
-            : 0,
+          priceDeltaInr: 0,
         }));
 
       if (editingSku) {
@@ -227,8 +220,6 @@ export function AdminDashboardView() {
           category: categorySlug,
           categoryLabel,
           description: prodDesc.trim() || undefined,
-          unitRateInr:
-            Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : undefined,
           image: prodImage,
           attributes: cleanedAttributes,
         });
@@ -239,8 +230,6 @@ export function AdminDashboardView() {
           category: categorySlug,
           categoryLabel,
           description: prodDesc.trim() || undefined,
-          unitRateInr:
-            Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : undefined,
           image: prodImage,
           attributes: cleanedAttributes,
         });
@@ -526,7 +515,6 @@ export function AdminDashboardView() {
                   <th className="py-3 px-gutter-lg font-medium">Product &amp; SKU</th>
                   <th className="py-3 px-gutter-md font-medium">Category</th>
                   <th className="py-3 px-gutter-md font-medium">Attributes &amp; Variants</th>
-                  <th className="py-3 px-gutter-md font-medium">Base Rate</th>
                   <th className="py-3 px-gutter-md font-medium">Status</th>
                   <th className="py-3 px-gutter-lg font-medium text-right">Action</th>
                 </tr>
@@ -534,7 +522,7 @@ export function AdminDashboardView() {
               <tbody className="divide-y divide-light-outline-variant text-body-md">
                 {filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 px-gutter-lg text-center text-light-on-surface-variant">
+                    <td colSpan={5} className="py-8 px-gutter-lg text-center text-light-on-surface-variant">
                       No SKUs match &ldquo;{productSearch}&rdquo;.
                     </td>
                   </tr>
@@ -602,9 +590,6 @@ export function AdminDashboardView() {
                               {product.finishes.map((f) => FINISH_ABBR[f]).join(' · ')}
                             </span>
                           )}
-                        </td>
-                        <td className="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">
-                          {formatINR(product.unitRateInr)}
                         </td>
                         <td className="py-3.5 px-gutter-md whitespace-nowrap">
                           <span
@@ -885,7 +870,7 @@ export function AdminDashboardView() {
                     />
                   </label>
 
-                  <label className="flex flex-col gap-gutter-xs">
+                  <label className="flex flex-col gap-gutter-xs sm:col-span-2">
                     <span className="font-label text-label-sm text-light-on-surface">
                       Category
                     </span>
@@ -900,21 +885,6 @@ export function AdminDashboardView() {
                         </option>
                       ))}
                     </select>
-                  </label>
-
-                  <label className="flex flex-col gap-gutter-xs">
-                    <span className="font-label text-label-sm text-light-on-surface">
-                      Base Unit Rate (INR)
-                    </span>
-                    <input
-                      required
-                      type="number"
-                      min={1}
-                      value={prodRate}
-                      onChange={(e) => setProdRate(e.target.value)}
-                      placeholder="e.g., 1950"
-                      className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface font-mono tabular-nums focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                    />
                   </label>
                 </div>
 
@@ -946,7 +916,7 @@ export function AdminDashboardView() {
                         <span>Product Attributes &amp; Variant Images</span>
                       </h3>
                       <p className="font-body text-body-md text-light-on-surface-variant">
-                        Add finishes, sizes, or materials — each variant can have its own photo and price adjustment.
+                        Add finishes, sizes, or materials — each variant can have its own photo and SKU suffix.
                       </p>
                     </div>
                     <button
@@ -990,7 +960,7 @@ export function AdminDashboardView() {
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <label className="flex flex-col gap-1">
                               <span className="font-mono text-mono-sm text-light-on-surface-variant">
                                 Attribute Name
@@ -1039,23 +1009,6 @@ export function AdminDashboardView() {
                                 }
                                 placeholder="SB / 400"
                                 className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 font-mono text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
-                              />
-                            </label>
-
-                            <label className="flex flex-col gap-1">
-                              <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                                Price Delta (₹)
-                              </span>
-                              <input
-                                type="number"
-                                value={attr.priceDeltaInr ?? 0}
-                                onChange={(e) =>
-                                  handleAttributeChange(idx, {
-                                    priceDeltaInr: Number(e.target.value) || 0,
-                                  })
-                                }
-                                placeholder="0"
-                                className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 font-mono text-body-md text-light-on-surface tabular-nums focus:outline-none focus:border-light-primary"
                               />
                             </label>
                           </div>

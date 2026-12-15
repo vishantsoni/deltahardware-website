@@ -245,92 +245,10 @@ export function HomeShowcase() {
   return (
     <StorefrontShell activePage="home">
       {/* Editorial Dark-Contrast Hero Showcase */}
-      <section className="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-lg pb-gutter-xl">
-        <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-lg md:p-gutter-xl lg:p-12 min-h-[580px] lg:min-h-[680px] grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center overflow-hidden">
-          {/* Hero Left Column */}
-          <div className="lg:col-span-6 flex flex-col gap-gutter-lg items-start">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary"
-            >
-              <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="font-mono text-mono-sm">MADE IN INDIA · EXPORTING WORLDWIDE</span>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.44, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="font-headline text-display-lg-mobile md:text-display-lg text-light-inverse-on-surface text-balance"
-            >
-              Hardware Engineered to Outlast the Door.
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.44, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              className="font-body text-body-lg text-light-inverse-on-surface/90 max-w-prose text-pretty"
-            >
-              Solid-forged mortise locks, 304 stainless friction window stays, and 3D concealed
-              hinges—manufactured in India and exported globally in matched PVD finishes for homes,
-              towers, and international distributors.
-            </motion.p>
-
-            <div className="flex flex-wrap items-center gap-gutter-md">
-              <a
-                href="#catalogue"
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-transform duration-150 hover:bg-light-primary-container active:scale-95 whitespace-nowrap"
-              >
-                <span>Explore Catalogue</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href="#exports"
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-transform duration-150 hover:bg-light-surface-container active:scale-95 whitespace-nowrap"
-              >
-                <span>Global Exports</span>
-              </a>
-            </div>
-
-            {/* Interactive Hero Product Switcher Tabs */}
-            <div className="w-full pt-gutter-md border-t border-light-on-surface-variant flex flex-col gap-gutter-sm">
-              <span className="font-mono text-mono-sm text-light-inverse-primary">
-                FEATURED SPOTLIGHT — TAP TO PREVIEW
-              </span>
-              <div
-                className="flex flex-wrap gap-gutter-xs"
-                role="tablist"
-                aria-label="Featured hardware spotlight"
-              >
-                {HERO_SPOTLIGHTS.map((item, idx) => {
-                  const active = idx === heroIdx;
-                  return (
-                    <button
-                      key={item.sku}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setHeroIdx(idx)}
-                      className={`px-gutter-md py-2 rounded-full font-label text-label-sm transition-colors whitespace-nowrap ${
-                        active
-                          ? 'bg-light-surface-container-lowest text-light-on-surface'
-                          : 'bg-light-on-surface-variant text-light-inverse-on-surface hover:bg-light-primary hover:text-light-on-primary'
-                      }`}
-                    >
-                      {item.tabLabel}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Hero Right Interactive Carousel Stage (Expanded Height) */}
-          <div className="lg:col-span-6 w-full">
+      <section className="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-md md:pt-gutter-lg pb-gutter-lg md:pb-gutter-xl">
+        <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-md sm:p-gutter-lg md:p-gutter-xl lg:p-12 lg:min-h-[680px] grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center overflow-hidden">
+          {/* Hero Interactive Carousel Stage — FIRST on mobile, RIGHT on desktop */}
+          <div className="order-1 lg:order-2 lg:col-span-6 w-full">
             <div
               onMouseEnter={() => setHeroHovered(true)}
               onMouseLeave={() => setHeroHovered(false)}
@@ -338,7 +256,7 @@ export function HomeShowcase() {
             >
               <Link
                 href={`/products/${activeSpotlight.sku}`}
-                className="block relative w-full h-[420px] sm:h-[500px] lg:h-[580px] overflow-hidden"
+                className="block relative w-full h-[340px] sm:h-[460px] lg:h-[580px] overflow-hidden"
                 aria-label={`View details for ${activeSpotlight.title}`}
               >
                 <AnimatePresence mode="wait">
@@ -363,7 +281,7 @@ export function HomeShowcase() {
               </Link>
 
               {/* Top Slide Counter & Controls */}
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-gutter-sm pointer-events-none">
+              <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between gap-gutter-sm pointer-events-none">
                 <span className="pointer-events-auto px-gutter-sm py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums">
                   0{heroIdx + 1} / 0{HERO_SPOTLIGHTS.length}
                 </span>
@@ -376,7 +294,7 @@ export function HomeShowcase() {
                       )
                     }
                     aria-label="Previous featured hardware"
-                    className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface border border-light-outline-variant hover:bg-light-primary hover:text-light-on-primary transition-colors"
+                    className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface border border-light-outline-variant hover:bg-light-primary hover:text-light-on-primary transition-colors"
                   >
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -384,7 +302,7 @@ export function HomeShowcase() {
                     type="button"
                     onClick={() => setHeroIdx((prev) => (prev + 1) % HERO_SPOTLIGHTS.length)}
                     aria-label="Next featured hardware"
-                    className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface border border-light-outline-variant hover:bg-light-primary hover:text-light-on-primary transition-colors"
+                    className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface border border-light-outline-variant hover:bg-light-primary hover:text-light-on-primary transition-colors"
                   >
                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -392,10 +310,10 @@ export function HomeShowcase() {
               </div>
 
               {/* Bottom Overlay Card + Dots */}
-              <div className="absolute bottom-4 left-4 right-4 flex flex-col gap-gutter-xs">
-                <div className="bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex flex-col gap-gutter-xs">
+                <div className="bg-light-surface-container-lowest/95 backdrop-blur-sm text-light-on-surface rounded-lg border border-light-outline-variant p-3 sm:p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-gutter-md">
                   <Link href={`/products/${activeSpotlight.sku}`} className="min-w-0 group/link">
-                    <span className="font-mono text-mono-sm text-light-secondary block">
+                    <span className="font-mono text-mono-sm text-light-secondary block truncate">
                       {activeSpotlight.skuBadge}
                     </span>
                     <p className="font-headline text-title-md text-light-on-surface text-balance group-hover/link:text-light-primary transition-colors">
@@ -405,7 +323,7 @@ export function HomeShowcase() {
                   <button
                     type="button"
                     onClick={handleHeroAddToQuote}
-                    className="px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors shrink-0 whitespace-nowrap"
+                    className="w-full sm:w-auto px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors shrink-0 whitespace-nowrap text-center"
                   >
                     {heroAdded ? 'Added' : '+ Add to Quote'}
                   </button>
@@ -430,6 +348,90 @@ export function HomeShowcase() {
                     );
                   })}
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Hero Copy & Controls — SECOND on mobile, LEFT on desktop */}
+          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-gutter-md sm:gap-gutter-lg items-start">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-gutter-xs px-3 sm:px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary max-w-full"
+            >
+              <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="font-mono text-mono-sm truncate">
+                MADE IN INDIA · EXPORTING WORLDWIDE
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.44, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="font-headline text-display-lg-mobile md:text-display-lg text-light-inverse-on-surface text-balance"
+            >
+              Hardware Engineered to Outlast the Door.
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.44, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              className="font-body text-body-md sm:text-body-lg text-light-inverse-on-surface/90 max-w-prose text-pretty"
+            >
+              Solid-forged mortise locks, 304 stainless friction window stays, and 3D concealed
+              hinges—manufactured in India and exported globally in matched PVD finishes for homes,
+              towers, and international distributors.
+            </motion.p>
+
+            <div className="w-full sm:w-auto grid grid-cols-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-gutter-sm sm:gap-gutter-md">
+              <Link
+                href="/catalogue"
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-transform duration-150 hover:bg-light-primary-container active:scale-95 whitespace-nowrap"
+              >
+                <span>Browse Catalogue</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="/products"
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-transform duration-150 hover:bg-light-surface-container active:scale-95 whitespace-nowrap"
+              >
+                <span>All Products</span>
+              </Link>
+            </div>
+
+            {/* Interactive Hero Product Switcher Tabs */}
+            <div className="w-full pt-gutter-md border-t border-light-on-surface-variant flex flex-col gap-gutter-sm">
+              <span className="font-mono text-mono-sm text-light-inverse-primary">
+                FEATURED SPOTLIGHT — TAP TO PREVIEW
+              </span>
+              <div
+                className="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-gutter-xs pb-1 -mx-1 px-1"
+                role="tablist"
+                aria-label="Featured hardware spotlight"
+              >
+                {HERO_SPOTLIGHTS.map((item, idx) => {
+                  const active = idx === heroIdx;
+                  return (
+                    <button
+                      key={item.sku}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setHeroIdx(idx)}
+                      className={`px-gutter-md py-2 min-h-[40px] rounded-full font-label text-label-sm transition-colors whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-light-surface-container-lowest text-light-on-surface'
+                          : 'bg-light-on-surface-variant text-light-inverse-on-surface hover:bg-light-primary hover:text-light-on-primary'
+                      }`}
+                    >
+                      {item.tabLabel}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -480,14 +482,14 @@ export function HomeShowcase() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md sm:gap-gutter-lg items-stretch">
             {/* Bento Card 1: Door Security */}
             <a
               href="#catalogue"
               onClick={() => setActiveCategory('locks')}
-              className="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary"
+              className="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary"
             >
-              <div className="sm:col-span-7 flex flex-col gap-gutter-xs">
+              <div className="order-2 sm:order-1 sm:col-span-7 flex flex-col gap-gutter-xs">
                 <span className="font-mono text-mono-sm text-light-primary">
                   DOOR SECURITY · 18 MODELS
                 </span>
@@ -505,7 +507,7 @@ export function HomeShowcase() {
                   />
                 </span>
               </div>
-              <div className="relative sm:col-span-5 rounded-md overflow-hidden bg-light-surface-container aspect-[4/3]">
+              <div className="order-1 sm:order-2 relative sm:col-span-5 rounded-md overflow-hidden bg-light-surface-container aspect-[16/10] sm:aspect-[4/3]">
                 <HardwareImage
                   src={BRAND_IMAGES.prodMortiseHandle}
                   alt="Matte black mortise door handle"
@@ -520,9 +522,9 @@ export function HomeShowcase() {
             <a
               href="#catalogue"
               onClick={() => setActiveCategory('stays')}
-              className="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary"
+              className="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary"
             >
-              <div className="sm:col-span-7 flex flex-col gap-gutter-xs">
+              <div className="order-2 sm:order-1 sm:col-span-7 flex flex-col gap-gutter-xs">
                 <span className="font-mono text-mono-sm text-light-secondary">
                   WINDOW PRECISION · 24 MODELS
                 </span>
@@ -540,7 +542,7 @@ export function HomeShowcase() {
                   />
                 </span>
               </div>
-              <div className="relative sm:col-span-5 rounded-md overflow-hidden bg-light-surface-container aspect-[4/3]">
+              <div className="order-1 sm:order-2 relative sm:col-span-5 rounded-md overflow-hidden bg-light-surface-container aspect-[16/10] sm:aspect-[4/3]">
                 <HardwareImage
                   src={BRAND_IMAGES.prodWindowStay}
                   alt="304 stainless steel friction window stay"
@@ -592,9 +594,9 @@ export function HomeShowcase() {
           </div>
 
           {/* Dynamic Filter Chips */}
-          <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-gutter-sm sm:gap-gutter-md">
             <div
-              className="flex flex-wrap items-center gap-gutter-sm"
+              className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm pb-1 -mx-gutter-md px-gutter-md sm:mx-0 sm:px-0 sm:pb-0"
               role="group"
               aria-label="Filter hardware by category"
             >
@@ -609,7 +611,7 @@ export function HomeShowcase() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setActiveCategory(chip.slug)}
-                    className={`inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full font-label text-label-lg transition-colors duration-150 whitespace-nowrap ${
+                    className={`inline-flex items-center gap-gutter-xs px-gutter-md py-2 min-h-[40px] rounded-full font-label text-label-sm sm:text-label-lg transition-colors duration-150 whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-light-primary text-light-on-primary'
                         : 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-high'
@@ -620,9 +622,18 @@ export function HomeShowcase() {
                 );
               })}
             </div>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-              SHOWING {filteredProducts.length} OF {catalogueProducts.length} MODELS
-            </span>
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-gutter-sm sm:gap-gutter-md">
+              <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                SHOWING {filteredProducts.length} OF {catalogueProducts.length} MODELS
+              </span>
+              <Link
+                href="/catalogue"
+                className="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline whitespace-nowrap"
+              >
+                <span>Browse Catalogue</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           {/* 3-Column Product Grid */}
@@ -797,14 +808,14 @@ export function HomeShowcase() {
                       </div>
                     </div>
 
-                    <footer className="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
+                    <footer className="px-gutter-md sm:px-gutter-lg pb-gutter-md sm:pb-gutter-lg pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
                       <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
                         {product.footerMeta}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCardAddToQuote(product)}
-                        className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 min-h-[40px] rounded-full bg-light-primary text-light-on-primary font-label text-label-sm sm:text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap"
                       >
                         <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>{isAdded ? 'Added' : 'Add to Quote'}</span>
@@ -1047,28 +1058,28 @@ export function HomeShowcase() {
               </p>
             </div>
 
-            <div className="lg:col-span-5 grid grid-cols-3 gap-gutter-sm pt-gutter-md lg:pt-0 border-t lg:border-t-0 border-light-on-surface-variant">
-              <div className="rounded-lg border border-light-on-surface-variant p-gutter-md flex flex-col gap-1">
-                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
+            <div className="lg:col-span-5 grid grid-cols-3 gap-2 sm:gap-gutter-sm pt-gutter-md lg:pt-0 border-t lg:border-t-0 border-light-on-surface-variant">
+              <div className="rounded-lg border border-light-on-surface-variant p-3 sm:p-gutter-md flex flex-col gap-1">
+                <span className="font-headline text-title-lg sm:text-headline-md text-light-inverse-on-surface tabular-nums">
                   25+
                 </span>
-                <span className="font-mono text-mono-sm text-light-inverse-primary">
+                <span className="font-mono text-[11px] sm:text-mono-sm text-light-inverse-primary">
                   COUNTRIES
                 </span>
               </div>
-              <div className="rounded-lg border border-light-on-surface-variant p-gutter-md flex flex-col gap-1">
-                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
+              <div className="rounded-lg border border-light-on-surface-variant p-3 sm:p-gutter-md flex flex-col gap-1">
+                <span className="font-headline text-title-lg sm:text-headline-md text-light-inverse-on-surface tabular-nums">
                   100%
                 </span>
-                <span className="font-mono text-mono-sm text-light-inverse-primary">
+                <span className="font-mono text-[11px] sm:text-mono-sm text-light-inverse-primary">
                   MADE IN INDIA
                 </span>
               </div>
-              <div className="rounded-lg border border-light-on-surface-variant p-gutter-md flex flex-col gap-1">
-                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
+              <div className="rounded-lg border border-light-on-surface-variant p-3 sm:p-gutter-md flex flex-col gap-1">
+                <span className="font-headline text-title-lg sm:text-headline-md text-light-inverse-on-surface tabular-nums">
                   OEM
                 </span>
-                <span className="font-mono text-mono-sm text-light-inverse-primary">
+                <span className="font-mono text-[11px] sm:text-mono-sm text-light-inverse-primary">
                   PRIVATE LABEL
                 </span>
               </div>
@@ -1148,13 +1159,13 @@ export function HomeShowcase() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-gutter-sm">
             <p className="font-mono text-mono-sm text-light-inverse-on-surface/80">
               DIRECT MANUFACTURER EXPORTS FROM INDIA · WHOLESALE &amp; OEM INQUIRIES WELCOME
             </p>
             <a
               href="#quote-desk"
-              className="inline-flex items-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform text-center sm:whitespace-nowrap"
             >
               <span>Request Export Catalogue &amp; Pricing</span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1350,7 +1361,7 @@ export function HomeShowcase() {
                 />
               </label>
 
-              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+              <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-gutter-xs">
                 {deskError ? (
                   <span className="font-label text-label-sm text-light-primary" role="alert">
                     {deskError}
@@ -1365,7 +1376,7 @@ export function HomeShowcase() {
                 <button
                   type="submit"
                   disabled={deskSubmitting}
-                  className="ml-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap disabled:opacity-60"
+                  className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap disabled:opacity-60"
                 >
                   <span>{deskSubmitting ? 'Sending...' : 'Send Quote Request'}</span>
                   <Send className="w-4 h-4 shrink-0" aria-hidden="true" />

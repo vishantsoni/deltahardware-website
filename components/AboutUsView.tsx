@@ -49,61 +49,16 @@ export function AboutUsView() {
     <StorefrontShell activePage="about">
       {/* Brand Heritage Hero */}
       <section className="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-lg pb-section">
-        <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-md sm:p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
+          {/* Full DELTA Brand Lockup Card — FIRST on mobile, RIGHT on desktop */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 flex flex-col gap-gutter-lg items-start"
+            className="order-1 lg:order-2 lg:col-span-5"
           >
-            <span className="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">
-              MADE IN INDIA · GLOBAL EXPORTER
-            </span>
-            <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-inverse-on-surface text-balance">
-              Crafted in Metal. Exported from India Worldwide.
-            </h1>
-            <p className="font-body text-body-lg text-light-inverse-on-surface/90 max-w-prose text-pretty">
-              DELTAHARDWARE designs and manufactures architectural door locks, 304-grade stainless
-              window stays, and concealed hinges in India—exporting to international importers,
-              architects, and hardware distributors across 25+ countries.
-            </p>
-            <div className="w-full grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-on-surface-variant">
-              <div>
-                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
-                  18+ Yrs
-                </span>
-                <p className="font-body text-body-md text-light-inverse-on-surface/90">
-                  Precision Casting
-                </p>
-              </div>
-              <div>
-                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
-                  25+
-                </span>
-                <p className="font-body text-body-md text-light-inverse-on-surface/90">
-                  Export Countries
-                </p>
-              </div>
-              <div>
-                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
-                  350+
-                </span>
-                <p className="font-body text-body-md text-light-inverse-on-surface/90">
-                  Global Partners
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Full DELTA Brand Lockup Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.42, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5"
-          >
-            <div className="rounded-xl bg-light-surface-container-lowest p-gutter-xl flex flex-col items-center justify-center gap-gutter-md text-center border border-light-outline-variant">
-              <div className="relative w-full max-w-64 aspect-[3/2]">
+            <div className="rounded-xl bg-light-surface-container-lowest p-gutter-lg sm:p-gutter-xl flex flex-col items-center justify-center gap-gutter-md text-center border border-light-outline-variant">
+              <div className="relative w-full max-w-52 sm:max-w-64 aspect-[3/2]">
                 <HardwareImage
                   src={BRAND_IMAGES.logoLockup}
                   alt="DELTA official brand logo"
@@ -116,6 +71,51 @@ export function AboutUsView() {
               <span className="font-mono text-mono-sm text-light-on-surface-variant">
                 REGISTERED ARCHITECTURAL HARDWARE MARK
               </span>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            className="order-2 lg:order-1 lg:col-span-7 flex flex-col gap-gutter-md sm:gap-gutter-lg items-start"
+          >
+            <span className="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">
+              MADE IN INDIA · GLOBAL EXPORTER
+            </span>
+            <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-inverse-on-surface text-balance">
+              Crafted in Metal. Exported from India Worldwide.
+            </h1>
+            <p className="font-body text-body-md sm:text-body-lg text-light-inverse-on-surface/90 max-w-prose text-pretty">
+              DELTAHARDWARE designs and manufactures architectural door locks, 304-grade stainless
+              window stays, and concealed hinges in India—exporting to international importers,
+              architects, and hardware distributors across 25+ countries.
+            </p>
+            <div className="w-full grid grid-cols-3 gap-2 sm:gap-gutter-md pt-gutter-md border-t border-light-on-surface-variant">
+              <div>
+                <span className="font-headline text-title-lg sm:text-headline-md text-light-inverse-on-surface tabular-nums block">
+                  18+ Yrs
+                </span>
+                <p className="font-body text-[12px] sm:text-body-md text-light-inverse-on-surface/90">
+                  Precision Casting
+                </p>
+              </div>
+              <div>
+                <span className="font-headline text-title-lg sm:text-headline-md text-light-inverse-on-surface tabular-nums block">
+                  25+
+                </span>
+                <p className="font-body text-[12px] sm:text-body-md text-light-inverse-on-surface/90">
+                  Export Countries
+                </p>
+              </div>
+              <div>
+                <span className="font-headline text-title-lg sm:text-headline-md text-light-inverse-on-surface tabular-nums block">
+                  350+
+                </span>
+                <p className="font-body text-[12px] sm:text-body-md text-light-inverse-on-surface/90">
+                  Global Partners
+                </p>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -178,8 +178,20 @@ export function AboutUsView() {
 
       {/* PVD Finish Lab */}
       <section className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-          <div className="lg:col-span-6 flex flex-col gap-gutter-lg">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
+          <div className="order-1 lg:order-2 lg:col-span-6">
+            <div className="relative rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container aspect-[4/3]">
+              <HardwareImage
+                src={BRAND_IMAGES.aboutFinishes}
+                alt="DELTAHARDWARE Matte Black, Satin Brass, and Brushed Nickel finish samples"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-gutter-lg">
             <div>
               <span className="font-mono text-mono-sm text-light-secondary">
                 SURFACE ENGINEERING
@@ -243,18 +255,6 @@ export function AboutUsView() {
               </p>
             </div>
           </div>
-
-          <div className="lg:col-span-6">
-            <div className="relative rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container aspect-[4/3]">
-              <HardwareImage
-                src={BRAND_IMAGES.aboutFinishes}
-                alt="DELTAHARDWARE Matte Black, Satin Brass, and Brushed Nickel finish samples"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
         </div>
       </section>
 
@@ -274,16 +274,16 @@ export function AboutUsView() {
                 specifying for your project or showroom.
               </p>
             </div>
-            <div className="flex flex-wrap gap-gutter-md shrink-0">
+            <div className="w-full md:w-auto grid grid-cols-1 min-[420px]:grid-cols-2 md:flex md:flex-wrap gap-gutter-sm md:gap-gutter-md shrink-0">
               <Link
                 href="/#quote-desk"
-                className="px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors whitespace-nowrap"
               >
                 Order Sample Kit
               </Link>
               <Link
-                href="/#catalogue"
-                className="px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors whitespace-nowrap"
+                href="/catalogue"
+                className="inline-flex items-center justify-center px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors whitespace-nowrap"
               >
                 Browse Catalogue
               </Link>

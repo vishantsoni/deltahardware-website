@@ -8,7 +8,6 @@ import {
   BRAND_IMAGES,
   FINISH_COLOR_CLASS,
   FinishName,
-  formatINR,
 } from '@/lib/hardware-data';
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { StorefrontShell } from '@/components/StorefrontShell';
@@ -88,9 +87,6 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
     return gallery[activeThumbIdx] ?? gallery[0];
   }, [manualImage, activeVariant, product.name, gallery, activeThumbIdx]);
 
-  const effectiveUnitRate =
-    product.unitRateInr + (activeVariant?.priceDeltaInr ?? 0);
-
   const activeSelectionBadge = activeVariant
     ? activeVariant.attributeName.toLowerCase() === 'finish'
       ? activeVariant.attributeValue
@@ -142,7 +138,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
           className="flex flex-wrap items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant"
         >
           <Link
-            href="/#catalogue"
+            href="/catalogue"
             className="inline-flex items-center gap-1 hover:text-light-primary transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -180,10 +176,10 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                   />
                 </motion.div>
               </AnimatePresence>
-              <span className="absolute top-4 left-4 px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 max-w-[46%] truncate px-3 sm:px-gutter-md py-1 sm:py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
                 {activeSelectionBadge}
               </span>
-              <span className="absolute top-4 right-4 px-gutter-md py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-mono text-mono-sm">
+              <span className="absolute top-3 right-3 sm:top-4 sm:right-4 max-w-[46%] truncate px-3 sm:px-gutter-md py-1 sm:py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-mono text-mono-sm">
                 {product.badgeText ?? 'ANSI GRADE 1'}
               </span>
             </div>
@@ -222,16 +218,11 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
           {/* Right: Configuration & Quote Panel */}
           <div className="lg:col-span-5 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-mono-sm text-light-secondary">
-                  SKU: {product.sku}
-                  {activeVariant?.skuSuffix ? `-${activeVariant.skuSuffix}` : ''} ·{' '}
-                  {product.stockStatus.toUpperCase()}
-                </span>
-                <span className="font-mono text-title-md text-light-primary tabular-nums">
-                  {formatINR(effectiveUnitRate)}
-                </span>
-              </div>
+              <span className="font-mono text-mono-sm text-light-secondary">
+                SKU: {product.sku}
+                {activeVariant?.skuSuffix ? `-${activeVariant.skuSuffix}` : ''} ·{' '}
+                {product.stockStatus.toUpperCase()}
+              </span>
               <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">
                 {product.name}
               </h1>
@@ -290,13 +281,6 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                           <span className="font-label text-label-sm text-light-on-surface block truncate">
                             {attr.attributeValue}
                           </span>
-                          {attr.priceDeltaInr ? (
-                            <span className="font-mono text-mono-sm text-light-secondary">
-                              {attr.priceDeltaInr > 0
-                                ? `+${formatINR(attr.priceDeltaInr)}`
-                                : formatINR(attr.priceDeltaInr)}
-                            </span>
-                          ) : null}
                         </div>
                       </button>
                     );
@@ -379,24 +363,24 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                   {tierLabel}
                 </span>
               </div>
-              <div className="flex items-center gap-gutter-md">
-                <div className="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-1">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm sm:gap-gutter-md">
+                <div className="inline-flex items-center justify-between sm:justify-start rounded-full border border-light-outline-variant bg-light-surface-container-low p-1">
                   <button
                     type="button"
                     aria-label="Decrease quantity"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="w-9 h-9 rounded-full hover:bg-light-surface-container-high flex items-center justify-center text-light-on-surface"
+                    className="w-10 h-10 sm:w-9 sm:h-9 rounded-full hover:bg-light-surface-container-high flex items-center justify-center text-light-on-surface"
                   >
                     <Minus className="w-4 h-4" aria-hidden="true" />
                   </button>
-                  <span className="w-12 text-center font-mono text-title-md tabular-nums text-light-on-surface">
+                  <span className="w-14 sm:w-12 text-center font-mono text-title-md tabular-nums text-light-on-surface">
                     {qty}
                   </span>
                   <button
                     type="button"
                     aria-label="Increase quantity"
                     onClick={() => setQty((q) => q + 1)}
-                    className="w-9 h-9 rounded-full hover:bg-light-surface-container-high flex items-center justify-center text-light-on-surface"
+                    className="w-10 h-10 sm:w-9 sm:h-9 rounded-full hover:bg-light-surface-container-high flex items-center justify-center text-light-on-surface"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -405,7 +389,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                 <button
                   type="button"
                   onClick={handleAddConfigured}
-                  className="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap"
                 >
                   <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{addedToTrayFeedback ? 'Added to Tray' : 'Add to Quote Tray'}</span>
@@ -414,7 +398,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
             </div>
 
             {/* Trust Guarantees */}
-            <div className="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
               <div className="flex items-center gap-gutter-xs text-body-md text-light-on-surface-variant">
                 <BadgeCheck className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
                 <span>5-Yr Warranty</span>
@@ -432,7 +416,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
       <section className="bg-light-surface-container-low border-y border-light-outline-variant py-section">
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-lg">
           <div
-            className="flex flex-wrap items-center gap-gutter-sm"
+            className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm pb-1 -mx-gutter-md px-gutter-md sm:mx-0 sm:px-0 sm:pb-0"
             role="tablist"
             aria-label="Product technical information"
           >
@@ -451,7 +435,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-gutter-lg py-2.5 rounded-full font-label text-label-lg transition-colors whitespace-nowrap ${
+                  className={`px-gutter-md sm:px-gutter-lg py-2.5 min-h-[42px] rounded-full font-label text-label-sm sm:text-label-lg transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-light-primary text-light-on-primary'
                       : 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-high'
@@ -466,7 +450,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
           {activeTab === 'specs' && (
             <div
               role="tabpanel"
-              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl grid grid-cols-1 md:grid-cols-2 gap-gutter-lg"
+              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md sm:p-gutter-lg md:p-gutter-xl grid grid-cols-1 md:grid-cols-2 gap-gutter-lg"
             >
               <div className="flex flex-col gap-gutter-sm">
                 <h2 className="font-headline text-title-lg text-light-on-surface">
@@ -474,11 +458,14 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                 </h2>
                 <div className="divide-y divide-light-outline-variant">
                   {product.mechanicalSpecs.map((row) => (
-                    <div key={row.label} className="py-3 flex justify-between gap-4">
+                    <div
+                      key={row.label}
+                      className="py-3 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4"
+                    >
                       <span className="text-body-md text-light-on-surface-variant">
                         {row.label}
                       </span>
-                      <span className="font-mono text-mono-sm text-light-on-surface text-right">
+                      <span className="font-mono text-mono-sm text-light-on-surface sm:text-right">
                         {row.value}
                       </span>
                     </div>
@@ -492,11 +479,14 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                 </h2>
                 <div className="divide-y divide-light-outline-variant">
                   {product.durabilitySpecs.map((row) => (
-                    <div key={row.label} className="py-3 flex justify-between gap-4">
+                    <div
+                      key={row.label}
+                      className="py-3 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4"
+                    >
                       <span className="text-body-md text-light-on-surface-variant">
                         {row.label}
                       </span>
-                      <span className="font-mono text-mono-sm text-light-on-surface text-right">
+                      <span className="font-mono text-mono-sm text-light-on-surface sm:text-right">
                         {row.value}
                       </span>
                     </div>
@@ -572,7 +562,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
       {/* Matching Hardware Row */}
       <section className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section">
         <div className="flex flex-col gap-gutter-lg">
-          <div className="flex items-end justify-between gap-gutter-md">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm sm:gap-gutter-md">
             <div>
               <span className="font-mono text-mono-sm text-light-secondary">
                 COMPLETE THE OPENING
@@ -582,10 +572,10 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
               </h2>
             </div>
             <Link
-              href="/#catalogue"
+              href="/products"
               className="font-label text-label-lg text-light-primary hover:underline whitespace-nowrap"
             >
-              View All
+              View All Products
             </Link>
           </div>
 

@@ -73,16 +73,7 @@ export default async function ProductDetailPage({
             addressCountry: 'IN',
           },
         },
-        offers: {
-          '@type': 'Offer',
-          priceCurrency: 'INR',
-          price: String(product.unitRateInr),
-          availability:
-            product.stockStatus === 'In Stock'
-              ? 'https://schema.org/InStock'
-              : 'https://schema.org/LimitedAvailability',
-          url: `${siteUrl}/products/${encodeURIComponent(product.sku)}`,
-        },
+        url: `${siteUrl}/products/${encodeURIComponent(product.sku)}`,
       },
       {
         '@type': 'BreadcrumbList',

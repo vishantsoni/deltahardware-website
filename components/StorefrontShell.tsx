@@ -9,7 +9,7 @@ import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { HardwareImage } from '@/components/HardwareImage';
 
 interface StorefrontShellProps {
-  activePage?: 'home' | 'catalogue' | 'about';
+  activePage?: 'home' | 'products' | 'catalogue' | 'about';
   children: React.ReactNode;
 }
 
@@ -73,12 +73,12 @@ export function StorefrontShell({
     <div className="min-h-screen flex flex-col">
       {/* Sticky Architectural Header */}
       <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 md:h-20 flex items-center justify-between gap-gutter-md">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-gutter-md">
           <Link
             href="/"
-            className="flex items-center gap-gutter-sm group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-md shrink-0"
+            className="flex items-center gap-2 sm:gap-gutter-sm group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-md min-w-0 shrink"
           >
-            <div className="relative w-10 h-10 shrink-0 rounded-sm overflow-hidden transition-transform duration-150 group-hover:scale-105">
+            <div className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-sm overflow-hidden transition-transform duration-150 group-hover:scale-105">
               <HardwareImage
                 src={BRAND_IMAGES.logoMark}
                 alt="DELTAHARDWARE logo"
@@ -87,8 +87,8 @@ export function StorefrontShell({
                 className="object-contain"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-headline text-title-lg tracking-tight text-light-on-surface whitespace-nowrap">
+            <div className="flex flex-col min-w-0">
+              <span className="font-headline text-title-md sm:text-title-lg tracking-tight text-light-on-surface whitespace-nowrap truncate">
                 DELTAHARDWARE
               </span>
               <span className="font-mono text-mono-sm text-light-on-surface-variant hidden sm:inline whitespace-nowrap">
@@ -102,17 +102,17 @@ export function StorefrontShell({
             className="hidden md:flex items-center gap-gutter-lg lg:gap-gutter-xl"
           >
             <Link
-              href="/#collections"
+              href="/products"
               className={`font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
-                activePage === 'home'
-                  ? 'text-light-on-surface hover:text-light-primary'
+                activePage === 'products'
+                  ? 'text-light-primary'
                   : 'text-light-on-surface hover:text-light-primary'
               }`}
             >
-              Collections
+              All Products
             </Link>
             <Link
-              href="/#catalogue"
+              href="/catalogue"
               className={`font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
                 activePage === 'catalogue'
                   ? 'text-light-primary'
@@ -151,11 +151,12 @@ export function StorefrontShell({
             </Link>
           </nav>
 
-          <div className="flex items-center gap-gutter-sm min-w-0 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-gutter-sm shrink-0">
             <button
               type="button"
               onClick={openQuoteModal}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-transform duration-150 hover:bg-light-primary-container active:scale-95 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+              aria-label={`Open quote tray (${trayItems.length} items)`}
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-gutter-sm px-3 sm:px-gutter-md md:px-gutter-lg py-2 sm:py-2.5 min-h-[40px] rounded-full bg-light-primary text-light-on-primary font-label text-label-sm sm:text-label-lg transition-transform duration-150 hover:bg-light-primary-container active:scale-95 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
             >
               <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Quote Tray</span>
@@ -168,7 +169,7 @@ export function StorefrontShell({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-150"
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-150"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -202,20 +203,20 @@ export function StorefrontShell({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-gutter-lg text-body-md">
-              <Link href="/#catalogue" className="hover:text-light-inverse-primary transition-colors">
+            <div className="w-full md:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-gutter-lg gap-y-3 text-body-md">
+              <Link href="/products" className="hover:text-light-inverse-primary transition-colors py-1">
+                All Products
+              </Link>
+              <Link href="/catalogue" className="hover:text-light-inverse-primary transition-colors py-1">
                 Catalogue
               </Link>
-              <Link href="/#exports" className="hover:text-light-inverse-primary transition-colors">
+              <Link href="/#exports" className="hover:text-light-inverse-primary transition-colors py-1">
                 Global Exports
               </Link>
-              <Link href="/products/DH-M90" className="hover:text-light-inverse-primary transition-colors">
-                DH-M90 Flagship
-              </Link>
-              <Link href="/about" className="hover:text-light-inverse-primary transition-colors">
+              <Link href="/about" className="hover:text-light-inverse-primary transition-colors py-1">
                 Finish Lab
               </Link>
-              <Link href="/admin" className="hover:text-light-inverse-primary transition-colors">
+              <Link href="/admin" className="hover:text-light-inverse-primary transition-colors py-1">
                 Admin Console
               </Link>
             </div>
@@ -255,9 +256,9 @@ export function StorefrontShell({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant max-w-lg w-full overflow-hidden shadow-2xl"
+              className="relative z-10 rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant max-w-lg w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl"
             >
-              <header className="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-light-outline-variant">
+              <header className="flex items-start justify-between gap-gutter-md p-gutter-md sm:p-gutter-lg border-b border-light-outline-variant shrink-0">
                 <div>
                   <h2 id="quote-modal-title" className="font-headline text-title-lg text-light-on-surface">
                     Your Quote Tray
@@ -354,11 +355,11 @@ export function StorefrontShell({
                 </form>
               </div>
 
-              <footer className="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant">
+              <footer className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-gutter-sm px-gutter-md sm:px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant shrink-0">
                 <button
                   type="button"
                   onClick={handleCloseQuoteModal}
-                  className="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors"
+                  className="w-full sm:w-auto px-gutter-lg py-2.5 min-h-[44px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors"
                 >
                   Close
                 </button>
@@ -366,7 +367,7 @@ export function StorefrontShell({
                   type="submit"
                   form="modal-quote-form"
                   disabled={submittingQuote}
-                  className="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors disabled:opacity-60"
+                  className="w-full sm:w-auto px-gutter-lg py-2.5 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors disabled:opacity-60"
                 >
                   {submittingQuote ? 'Sending...' : 'Send Quote Request'}
                 </button>
@@ -398,65 +399,95 @@ export function StorefrontShell({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 rounded-l-xl bg-light-surface-container-lowest text-light-on-surface border-l border-light-outline-variant max-w-xs w-full h-full flex flex-col shadow-2xl"
+              className="relative z-10 rounded-l-xl bg-light-surface-container-lowest text-light-on-surface border-l border-light-outline-variant max-w-xs w-[85vw] h-full flex flex-col justify-between shadow-2xl overflow-y-auto"
             >
-              <header className="flex items-center justify-between p-gutter-lg border-b border-light-outline-variant">
-                <h2 id="mobile-drawer-title" className="font-headline text-title-lg">
-                  DELTAHARDWARE
-                </h2>
+              <div>
+                <header className="flex items-center justify-between p-gutter-md sm:p-gutter-lg border-b border-light-outline-variant">
+                  <h2 id="mobile-drawer-title" className="font-headline text-title-lg">
+                    DELTAHARDWARE
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </header>
+                <nav aria-label="Mobile" className="p-gutter-md sm:p-gutter-lg flex flex-col gap-1">
+                  <Link
+                    href="/"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`font-label text-label-lg min-h-[48px] flex items-center border-b border-light-outline-variant ${
+                      activePage === 'home' ? 'text-light-primary' : 'text-light-on-surface'
+                    }`}
+                  >
+                    Home
+                  </Link>
+                  <Link
+                    href="/products"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`font-label text-label-lg min-h-[48px] flex items-center border-b border-light-outline-variant ${
+                      activePage === 'products' ? 'text-light-primary' : 'text-light-on-surface'
+                    }`}
+                  >
+                    All Products
+                  </Link>
+                  <Link
+                    href="/catalogue"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`font-label text-label-lg min-h-[48px] flex items-center border-b border-light-outline-variant ${
+                      activePage === 'catalogue' ? 'text-light-primary' : 'text-light-on-surface'
+                    }`}
+                  >
+                    Catalogue
+                  </Link>
+                  <Link
+                    href="/#exports"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="font-label text-label-lg text-light-on-surface min-h-[48px] flex items-center border-b border-light-outline-variant"
+                  >
+                    Global Exports
+                  </Link>
+                  <Link
+                    href="/about"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`font-label text-label-lg min-h-[48px] flex items-center border-b border-light-outline-variant ${
+                      activePage === 'about' ? 'text-light-primary' : 'text-light-on-surface'
+                    }`}
+                  >
+                    About Us
+                  </Link>
+                  <Link
+                    href="/#quote-desk"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="font-label text-label-lg text-light-on-surface min-h-[48px] flex items-center border-b border-light-outline-variant"
+                  >
+                    Request Quote
+                  </Link>
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="font-label text-label-lg text-light-secondary min-h-[48px] flex items-center"
+                  >
+                    Admin Console
+                  </Link>
+                </nav>
+              </div>
+              <div className="p-gutter-md sm:p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-low">
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openQuoteModal();
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors"
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
+                  <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Open Quote Tray ({trayItems.length})</span>
                 </button>
-              </header>
-              <nav aria-label="Mobile" className="p-gutter-lg flex flex-col gap-gutter-md">
-                <Link
-                  href="/#collections"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
-                >
-                  Collections
-                </Link>
-                <Link
-                  href="/#catalogue"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
-                >
-                  Catalogue
-                </Link>
-                <Link
-                  href="/#exports"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
-                >
-                  Global Exports
-                </Link>
-                <Link
-                  href="/about"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
-                >
-                  About Us
-                </Link>
-                <Link
-                  href="/#quote-desk"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
-                >
-                  Request Quote
-                </Link>
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-label text-label-lg text-light-primary py-2"
-                >
-                  Admin Console
-                </Link>
-              </nav>
+              </div>
             </motion.div>
           </div>
         )}

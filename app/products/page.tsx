@@ -1,23 +1,28 @@
 import type { Metadata } from 'next';
-import { ProductDetailsView } from '@/components/ProductDetailsView';
+import { AllProductsView } from '@/components/AllProductsView';
 import { SITE_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Architectural Hardware Catalogue — Exported from India',
+  title: 'All Architectural Hardware Products — Exported from India',
   description:
-    'Explore solid-forged mortise locks, 304 stainless steel friction window stays, and 3D concealed hinges engineered in India for global projects.',
+    'Browse all DELTAHARDWARE door locks, 304 stainless steel friction window stays, 3D concealed hinges, and architectural hardware exported worldwide from India.',
   alternates: {
     canonical: '/products',
   },
   openGraph: {
-    title: 'DELTAHARDWARE Catalogue — Locks, Window Stays & Hinges',
+    title: 'All Products — DELTAHARDWARE Architectural Hardware',
     description:
-      'Explore solid-forged mortise locks, 304 stainless steel friction window stays, and 3D concealed hinges engineered in India for global projects.',
+      'Browse all DELTAHARDWARE door locks, 304 stainless steel friction window stays, 3D concealed hinges, and architectural hardware exported worldwide from India.',
     url: '/products',
-    images: [{ url: SITE_OG_IMAGE, alt: 'DELTAHARDWARE Architectural Hardware Catalogue' }],
+    images: [{ url: SITE_OG_IMAGE, alt: 'DELTAHARDWARE All Products' }],
   },
 };
 
-export default function ProductsIndexPage() {
-  return <ProductDetailsView sku="DH-M90" />;
+export default async function ProductsIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
+  return <AllProductsView initialCategory={category} />;
 }
