@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   LayoutDashboard,
+  LogOut,
   Menu,
   Package,
   Store,
@@ -14,6 +15,8 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BRAND_IMAGES } from '@/lib/hardware-data';
+import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
+import { AdminAuthGate } from '@/components/AdminAuthGate';
 import { HardwareImage } from '@/components/HardwareImage';
 
 export type AdminNavSection = 'overview' | 'products' | 'quotes-builder' | 'dealers';
@@ -39,6 +42,7 @@ export function AdminShell({
   headerRight,
   children,
 }: AdminShellProps) {
+  const { adminToken, adminUser, logoutAdmin } = useDeltaHardware();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -48,6 +52,10 @@ export function AdminShell({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
+
+  if (!adminToken) {
+    return <AdminAuthGate />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
@@ -173,6 +181,16 @@ export function AdminShell({
         </div>
 
         <div className="pt-gutter-md border-t border-light-on-surface-variant flex flex-col gap-gutter-sm">
+          {adminUser && (
+            <div className="flex flex-col pb-gutter-xs border-b border-light-on-surface-variant/60">
+              <span className="font-label text-label-sm text-light-inverse-on-surface truncate">
+                {adminUser.name}
+              </span>
+              <span className="font-mono text-mono-sm text-light-inverse-on-surface/75 truncate">
+                {adminUser.email}
+              </span>
+            </div>
+          )}
           <Link
             href="/"
             className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-inverse-on-surface hover:text-light-inverse-primary transition-colors"
@@ -180,9 +198,14 @@ export function AdminShell({
             <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>View Live Website</span>
           </Link>
-          <span className="font-mono text-mono-sm text-light-inverse-on-surface/75">
-            Retail &amp; B2B Supply
-          </span>
+          <button
+            type="button"
+            onClick={logoutAdmin}
+            className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-inverse-primary hover:text-light-inverse-on-surface transition-colors text-left"
+          >
+            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Sign Out</span>
+          </button>
         </div>
       </aside>
 
@@ -300,10 +323,21 @@ export function AdminShell({
                 <Link
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2 font-label text-label-lg text-light-inverse-primary"
+                  className="py-2 font-label text-label-lg border-b border-light-on-surface-variant"
                 >
                   View Live Website
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    logoutAdmin();
+                  }}
+                  className="py-2 font-label text-label-lg text-light-inverse-primary text-left inline-flex items-center gap-gutter-xs"
+                >
+                  <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
               </nav>
             </motion.div>
           </div>

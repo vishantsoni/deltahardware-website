@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus, Search, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FINISH_ABBR, QuoteStatus } from '@/lib/hardware-data';
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
@@ -13,7 +13,9 @@ export function AdminDashboardView() {
   const {
     products,
     quotes,
+    adminLoading,
     toggleProductStock,
+    deleteProduct,
     addProduct,
     advanceQuoteStatus,
   } = useDeltaHardware();
@@ -22,9 +24,14 @@ export function AdminDashboardView() {
   const [productSearch, setProductSearch] = useState('');
   const [quoteFilter, setQuoteFilter] = useState<'all' | QuoteStatus>('all');
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [savingProduct, setSavingProduct] = useState(false);
 
   const [newProdName, setNewProdName] = useState('');
   const [newProdSku, setNewProdSku] = useState('');
+  const [newProdRate, setNewProdRate] = useState('1950');
   const [newProdCat, setNewProdCat] = useState<
     'Door Locks' | 'Window Stays' | 'Hinges & Latches'
   >('Door Locks');
@@ -60,18 +67,74 @@ export function AdminDashboardView() {
       0
     ) + 3316;
 
-  const handleAddProductSubmit = (e: React.FormEvent) => {
+  const handleAddProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProdName.trim() || !newProdSku.trim()) return;
-    addProduct({
-      name: newProdName,
-      sku: newProdSku,
-      categoryLabel: newProdCat,
-    });
-    setNewProdName('');
-    setNewProdSku('');
-    setNewProdCat('Door Locks');
-    setAddModalOpen(false);
+    setModalError(null);
+    setSavingProduct(true);
+    try {
+      const parsedRate = Number.parseInt(newProdRate, 10);
+      await addProduct({
+        name: newProdName,
+        sku: newProdSku,
+        categoryLabel: newProdCat,
+        unitRateInr:
+          Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : undefined,
+      });
+      setNewProdName('');
+      setNewProdSku('');
+      setNewProdRate('1950');
+      setNewProdCat('Door Locks');
+      setAddModalOpen(false);
+    } catch (err) {
+      setModalError(
+        err instanceof Error ? err.message : 'Unable to save hardware SKU.'
+      );
+    } finally {
+      setSavingProduct(false);
+    }
+  };
+
+  const handleToggleStock = async (sku: string) => {
+    setActionError(null);
+    setBusyKey(`stock:${sku}`);
+    try {
+      await toggleProductStock(sku);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Unable to update stock status.'
+      );
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleDeleteProduct = async (sku: string) => {
+    setActionError(null);
+    setBusyKey(`delete:${sku}`);
+    try {
+      await deleteProduct(sku);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Unable to delete hardware SKU.'
+      );
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleAdvanceQuote = async (quoteId: string) => {
+    setActionError(null);
+    setBusyKey(`quote:${quoteId}`);
+    try {
+      await advanceQuoteStatus(quoteId);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Unable to update quote status.'
+      );
+    } finally {
+      setBusyKey(null);
+    }
   };
 
   return (
@@ -91,6 +154,24 @@ export function AdminDashboardView() {
         </button>
       }
     >
+      {/* Action Error Banner */}
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-lg bg-light-error-container text-light-on-error-container px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md"
+        >
+          <span className="font-body text-body-md">{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            aria-label="Dismiss error"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-full hover:bg-light-on-error-container/10"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {/* KPI Summary Row */}
       {navView === 'all' && (
         <section
@@ -248,13 +329,27 @@ export function AdminDashboardView() {
                           </span>
                         </td>
                         <td className="py-3.5 px-gutter-lg text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => toggleProductStock(product.sku)}
-                            className="px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors"
-                          >
-                            Toggle Stock
-                          </button>
+                          <div className="inline-flex items-center gap-gutter-xs">
+                            <button
+                              type="button"
+                              disabled={busyKey === `stock:${product.sku}`}
+                              onClick={() => void handleToggleStock(product.sku)}
+                              className="px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors disabled:opacity-50"
+                            >
+                              {busyKey === `stock:${product.sku}`
+                                ? 'Updating...'
+                                : 'Toggle Stock'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyKey === `delete:${product.sku}`}
+                              onClick={() => void handleDeleteProduct(product.sku)}
+                              aria-label={`Delete ${product.name}`}
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors disabled:opacity-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -317,7 +412,9 @@ export function AdminDashboardView() {
                 {filteredQuotes.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 px-gutter-lg text-center text-light-on-surface-variant">
-                      No quote requests in this status filter.
+                      {adminLoading
+                        ? 'Loading quote requests...'
+                        : 'No quote requests in this status filter.'}
                     </td>
                   </tr>
                 ) : (
@@ -372,18 +469,20 @@ export function AdminDashboardView() {
                             {quote.status === 'Pending' ? (
                               <button
                                 type="button"
-                                onClick={() => advanceQuoteStatus(quote.id)}
-                                className="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors"
+                                disabled={busyKey === `quote:${quote.id}`}
+                                onClick={() => void handleAdvanceQuote(quote.id)}
+                                className="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors disabled:opacity-50"
                               >
-                                Send Quote
+                                {busyKey === `quote:${quote.id}` ? 'Saving...' : 'Send Quote'}
                               </button>
                             ) : quote.status === 'Quoted' ? (
                               <button
                                 type="button"
-                                onClick={() => advanceQuoteStatus(quote.id)}
-                                className="px-gutter-md py-1.5 rounded-full border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container transition-colors"
+                                disabled={busyKey === `quote:${quote.id}`}
+                                onClick={() => void handleAdvanceQuote(quote.id)}
+                                className="px-gutter-md py-1.5 rounded-full border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container transition-colors disabled:opacity-50"
                               >
-                                Mark Dispatched
+                                {busyKey === `quote:${quote.id}` ? 'Saving...' : 'Mark Dispatched'}
                               </button>
                             ) : (
                               <button
@@ -487,19 +586,45 @@ export function AdminDashboardView() {
                     <option value="Hinges & Latches">Hinges &amp; Latches</option>
                   </select>
                 </label>
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-sm text-light-on-surface">
+                    Base Unit Rate (INR)
+                  </span>
+                  <input
+                    required
+                    type="number"
+                    min={1}
+                    value={newProdRate}
+                    onChange={(e) => setNewProdRate(e.target.value)}
+                    placeholder="e.g., 1950"
+                    className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface font-mono tabular-nums focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                  />
+                </label>
+                {modalError && (
+                  <p
+                    role="alert"
+                    className="rounded-md bg-light-error-container text-light-on-error-container px-gutter-md py-2 text-body-md"
+                  >
+                    {modalError}
+                  </p>
+                )}
                 <div className="flex justify-end gap-gutter-sm pt-gutter-sm">
                   <button
                     type="button"
-                    onClick={() => setAddModalOpen(false)}
+                    onClick={() => {
+                      setModalError(null);
+                      setAddModalOpen(false);
+                    }}
                     className="px-gutter-lg py-2 rounded-full border border-light-outline-variant font-label text-label-lg"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"
+                    disabled={savingProduct}
+                    className="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60"
                   >
-                    Save SKU
+                    {savingProduct ? 'Saving...' : 'Save SKU'}
                   </button>
                 </div>
               </form>

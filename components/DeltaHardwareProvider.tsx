@@ -4,107 +4,84 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
 } from 'react';
 import {
-  BRAND_IMAGES,
   DealerPartner,
-  DealerStatus,
   DealerTier,
-  FinishName,
   HardwareProduct,
-  INITIAL_DEALERS,
   INITIAL_PRODUCTS,
-  INITIAL_QUOTES,
   INITIAL_TRAY_ITEMS,
-  ProductCategory,
-  QuoteLineItem,
   QuoteRequestRecord,
   QuoteStatus,
   QuoteTrayItem,
 } from '@/lib/hardware-data';
 
-const STORAGE_KEY = 'deltahardware_store_v1';
+const TRAY_STORAGE_KEY = 'deltahardware_tray_v1';
 
-interface PersistedState {
-  products: HardwareProduct[];
-  trayItems: QuoteTrayItem[];
-  quotes: QuoteRequestRecord[];
-  dealers: DealerPartner[];
-}
+let memoryTraySnapshot: QuoteTrayItem[] | null = null;
+const trayListeners = new Set<() => void>();
 
-const DEFAULT_SNAPSHOT: PersistedState = {
-  products: INITIAL_PRODUCTS,
-  trayItems: INITIAL_TRAY_ITEMS,
-  quotes: INITIAL_QUOTES,
-  dealers: INITIAL_DEALERS,
-};
-
-let memorySnapshot: PersistedState | null = null;
-const listeners = new Set<() => void>();
-
-function loadSnapshotFromStorage(): PersistedState {
-  if (memorySnapshot) return memorySnapshot;
-  if (typeof window === 'undefined') return DEFAULT_SNAPSHOT;
+function loadTrayFromStorage(): QuoteTrayItem[] {
+  if (memoryTraySnapshot) return memoryTraySnapshot;
+  if (typeof window === 'undefined') return INITIAL_TRAY_ITEMS;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(TRAY_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      memorySnapshot = {
-        products:
-          Array.isArray(parsed.products) && parsed.products.length > 0
-            ? parsed.products
-            : INITIAL_PRODUCTS,
-        trayItems: Array.isArray(parsed.trayItems)
-          ? parsed.trayItems
-          : INITIAL_TRAY_ITEMS,
-        quotes:
-          Array.isArray(parsed.quotes) && parsed.quotes.length > 0
-            ? parsed.quotes
-            : INITIAL_QUOTES,
-        dealers:
-          Array.isArray(parsed.dealers) && parsed.dealers.length > 0
-            ? parsed.dealers
-            : INITIAL_DEALERS,
-      };
-      return memorySnapshot;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        memoryTraySnapshot = parsed as QuoteTrayItem[];
+        return memoryTraySnapshot;
+      }
     }
   } catch {
-    // Fall back to default seed
+    // Fall back to default tray
   }
-  memorySnapshot = DEFAULT_SNAPSHOT;
-  return memorySnapshot;
+  memoryTraySnapshot = INITIAL_TRAY_ITEMS;
+  return memoryTraySnapshot;
 }
 
-function updateStore(updater: (prev: PersistedState) => PersistedState) {
-  const current = loadSnapshotFromStorage();
+function updateTrayStore(updater: (prev: QuoteTrayItem[]) => QuoteTrayItem[]) {
+  const current = loadTrayFromStorage();
   const next = updater(current);
-  memorySnapshot = next;
+  memoryTraySnapshot = next;
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(TRAY_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors
     }
   }
-  listeners.forEach((listener) => listener());
+  trayListeners.forEach((listener) => listener());
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
+function subscribeTray(listener: () => void) {
+  trayListeners.add(listener);
   return () => {
-    listeners.delete(listener);
+    trayListeners.delete(listener);
   };
 }
 
-function getSnapshot(): PersistedState {
-  return loadSnapshotFromStorage();
+function getTraySnapshot(): QuoteTrayItem[] {
+  return loadTrayFromStorage();
 }
 
-function getServerSnapshot(): PersistedState {
-  return DEFAULT_SNAPSHOT;
+function getTrayServerSnapshot(): QuoteTrayItem[] {
+  return INITIAL_TRAY_ITEMS;
+}
+
+export interface AdminUserInfo {
+  email: string;
+  name: string;
+}
+
+export interface AdminAuthStatus {
+  checked: boolean;
+  authMode: 'passcode' | 'account';
+  setupRequired: boolean;
 }
 
 interface DeltaHardwareContextValue {
@@ -112,309 +89,463 @@ interface DeltaHardwareContextValue {
   trayItems: QuoteTrayItem[];
   quotes: QuoteRequestRecord[];
   dealers: DealerPartner[];
+  adminToken: string | null;
+  adminUser: AdminUserInfo | null;
+  adminAuthStatus: AdminAuthStatus;
+  adminLoading: boolean;
   isQuoteModalOpen: boolean;
   openQuoteModal: () => void;
   closeQuoteModal: () => void;
   addToTray: (item: QuoteTrayItem) => void;
   removeFromTray: (index: number) => void;
   clearTray: () => void;
-  submitTrayQuote: (nameOrFirm: string, contact: string) => string;
-  submitInlineQuote: (nameOrFirm: string, contact: string, requirement: string) => string;
-  toggleProductStock: (sku: string) => void;
+  submitTrayQuote: (nameOrFirm: string, contact: string) => Promise<string>;
+  submitInlineQuote: (
+    nameOrFirm: string,
+    contact: string,
+    requirement: string
+  ) => Promise<string>;
+  checkAdminAuthStatus: () => Promise<void>;
+  setupFirstAdmin: (input: {
+    name: string;
+    email: string;
+    password: string;
+  }) => Promise<void>;
+  loginAdmin: (input: { email?: string; password: string }) => Promise<void>;
+  logoutAdmin: () => void;
+  refreshAdminData: (tokenOverride?: string) => Promise<void>;
+  toggleProductStock: (sku: string) => Promise<void>;
+  deleteProduct: (sku: string) => Promise<void>;
   addProduct: (input: {
     name: string;
     sku: string;
     categoryLabel: 'Door Locks' | 'Window Stays' | 'Hinges & Latches';
-  }) => void;
-  advanceQuoteStatus: (quoteId: string) => void;
+    unitRateInr?: number;
+  }) => Promise<void>;
+  advanceQuoteStatus: (quoteId: string) => Promise<void>;
   updateQuoteDetails: (
     quoteId: string,
     updates: Partial<Pick<QuoteRequestRecord, 'status' | 'notes' | 'lineItems'>>
-  ) => void;
-  approveDealer: (dealerId: string) => void;
-  addDealer: (input: { name: string; cityAndPhone: string; tier: DealerTier }) => void;
+  ) => Promise<void>;
+  approveDealer: (dealerId: string) => Promise<void>;
+  addDealer: (input: {
+    name: string;
+    cityAndPhone: string;
+    tier: DealerTier;
+  }) => Promise<void>;
 }
 
 const DeltaHardwareContext = createContext<DeltaHardwareContextValue | null>(null);
 
+async function readErrorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const data = (await res.json()) as { error?: unknown };
+    if (typeof data.error === 'string' && data.error.trim()) {
+      return data.error;
+    }
+  } catch {
+    // Ignore non-JSON error responses
+  }
+  return fallback;
+}
+
 export function DeltaHardwareProvider({ children }: { children: React.ReactNode }) {
-  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const { products, trayItems, quotes, dealers } = state;
+  const trayItems = useSyncExternalStore(
+    subscribeTray,
+    getTraySnapshot,
+    getTrayServerSnapshot
+  );
+
+  const [products, setProducts] = useState<HardwareProduct[]>(INITIAL_PRODUCTS);
+  const [quotes, setQuotes] = useState<QuoteRequestRecord[]>([]);
+  const [dealers, setDealers] = useState<DealerPartner[]>([]);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
+
+  // Admin session token is held strictly in React memory (never localStorage/sessionStorage)
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminUser, setAdminUser] = useState<AdminUserInfo | null>(null);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminAuthStatus, setAdminAuthStatus] = useState<AdminAuthStatus>({
+    checked: false,
+    authMode: 'account',
+    setupRequired: false,
+  });
+
+  // Load live product catalog from MySQL API on mount
+  useEffect(() => {
+    let active = true;
+    const loadCatalog = async () => {
+      try {
+        const res = await fetch('/api/products', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { products?: HardwareProduct[] };
+        if (active && Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products);
+        }
+      } catch {
+        // Keep initial fallback catalog on network failure
+      }
+    };
+    void loadCatalog();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openQuoteModal = useCallback(() => setIsQuoteModalOpen(true), []);
   const closeQuoteModal = useCallback(() => setIsQuoteModalOpen(false), []);
 
+  const logoutAdmin = useCallback(() => {
+    setAdminToken(null);
+    setAdminUser(null);
+    setQuotes([]);
+    setDealers([]);
+  }, []);
+
+  const authFetch = useCallback(
+    async (
+      url: string,
+      init?: RequestInit,
+      tokenOverride?: string
+    ): Promise<Response> => {
+      const token = tokenOverride ?? adminToken;
+      if (!token) {
+        throw new Error('Admin session expired. Please sign in again.');
+      }
+      const headers = new Headers(init?.headers);
+      headers.set('Authorization', `Bearer ${token}`);
+      if (init?.body && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+      }
+
+      const res = await fetch(url, {
+        ...init,
+        headers,
+        cache: 'no-store',
+      });
+
+      if (res.status === 401) {
+        logoutAdmin();
+        throw new Error('Admin session expired. Please sign in again.');
+      }
+
+      return res;
+    },
+    [adminToken, logoutAdmin]
+  );
+
+  const checkAdminAuthStatus = useCallback(async () => {
+    const headers: HeadersInit = {};
+    if (adminToken) {
+      headers.Authorization = `Bearer ${adminToken}`;
+    }
+    const res = await fetch('/api/admin/auth/status', {
+      headers,
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      throw new Error(
+        await readErrorMessage(res, 'Unable to verify administrator status.')
+      );
+    }
+    const data = (await res.json()) as {
+      authMode: 'passcode' | 'account';
+      setupRequired: boolean;
+      authenticated: boolean;
+      admin: AdminUserInfo | null;
+    };
+    setAdminAuthStatus({
+      checked: true,
+      authMode: data.authMode,
+      setupRequired: data.setupRequired,
+    });
+    if (!data.authenticated && adminToken) {
+      logoutAdmin();
+    }
+  }, [adminToken, logoutAdmin]);
+
+  const refreshAdminData = useCallback(
+    async (tokenOverride?: string) => {
+      setAdminLoading(true);
+      try {
+        const res = await authFetch('/api/admin/overview', undefined, tokenOverride);
+        if (!res.ok) {
+          throw new Error(
+            await readErrorMessage(res, 'Unable to load admin operations data.')
+          );
+        }
+        const data = (await res.json()) as {
+          admin: AdminUserInfo;
+          products: HardwareProduct[];
+          quotes: QuoteRequestRecord[];
+          dealers: DealerPartner[];
+        };
+        setAdminUser(data.admin);
+        setProducts(data.products);
+        setQuotes(data.quotes);
+        setDealers(data.dealers);
+      } finally {
+        setAdminLoading(false);
+      }
+    },
+    [authFetch]
+  );
+
+  const setupFirstAdmin = useCallback(
+    async (input: { name: string; email: string; password: string }) => {
+      const res = await fetch('/api/admin/auth/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to create administrator account.')
+        );
+      }
+      const data = (await res.json()) as {
+        token: string;
+        admin: AdminUserInfo;
+      };
+      setAdminToken(data.token);
+      setAdminUser(data.admin);
+      setAdminAuthStatus({
+        checked: true,
+        authMode: 'account',
+        setupRequired: false,
+      });
+      await refreshAdminData(data.token);
+    },
+    [refreshAdminData]
+  );
+
+  const loginAdmin = useCallback(
+    async (input: { email?: string; password: string }) => {
+      const res = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Invalid administrator credentials.')
+        );
+      }
+      const data = (await res.json()) as {
+        token: string;
+        admin: AdminUserInfo;
+      };
+      setAdminToken(data.token);
+      setAdminUser(data.admin);
+      await refreshAdminData(data.token);
+    },
+    [refreshAdminData]
+  );
+
   const addToTray = useCallback((item: QuoteTrayItem) => {
-    updateStore((prev) => {
-      const idx = prev.trayItems.findIndex(
+    updateTrayStore((prev) => {
+      const idx = prev.findIndex(
         (existing) => existing.sku === item.sku && existing.finish === item.finish
       );
       if (idx !== -1) {
-        const updated = [...prev.trayItems];
+        const updated = [...prev];
         updated[idx] = { ...updated[idx], qty: updated[idx].qty + item.qty };
-        return { ...prev, trayItems: updated };
+        return updated;
       }
-      return { ...prev, trayItems: [...prev.trayItems, item] };
+      return [...prev, item];
     });
   }, []);
 
   const removeFromTray = useCallback((index: number) => {
-    updateStore((prev) => ({
-      ...prev,
-      trayItems: prev.trayItems.filter((_, idx) => idx !== index),
-    }));
+    updateTrayStore((prev) => prev.filter((_, idx) => idx !== index));
   }, []);
 
   const clearTray = useCallback(() => {
-    updateStore((prev) => ({ ...prev, trayItems: [] }));
+    updateTrayStore(() => []);
   }, []);
 
-  const submitTrayQuote = useCallback((nameOrFirm: string, contact: string): string => {
-    const snap = getSnapshot();
-    const newId = `DH-${905 + snap.quotes.length}`;
-    const totalUnits = snap.trayItems.reduce((acc, item) => acc + item.qty, 0);
-    const tier: QuoteRequestRecord['tier'] =
-      totalUnits >= 50 ? 'B2B Dealer' : totalUnits >= 10 ? 'Contractor' : 'Retail';
-    const tierDetail =
-      tier === 'B2B Dealer'
-        ? 'B2B Dealer (50+ Units)'
-        : tier === 'Contractor'
-        ? 'Contractor Slab (10+ Units)'
-        : 'Retail Homeowner Pack (1–9 Units)';
-
-    const lineItems: QuoteLineItem[] =
-      snap.trayItems.length > 0
-        ? snap.trayItems.map((tray) => {
-            const matched = snap.products.find((p) => p.sku === tray.sku);
-            return {
-              sku: tray.sku,
-              name: tray.name,
-              specLabel: `${tray.sku} · ${matched?.sizes[0] ?? 'Standard Spec'}`,
-              finish: tray.finish,
-              qty: tray.qty,
-              unitRate: matched?.unitRateInr ?? 1450,
-              image: matched?.image ?? BRAND_IMAGES.heroMortiseLock,
-            };
-          })
-        : [
-            {
-              sku: 'DH-M90',
-              name: 'Delta Sovereign Mortise Lock',
-              specLabel: 'DH-M90 · 60mm Backset',
-              finish: 'Matte Black',
-              qty: 1,
-              unitRate: 2450,
-              image: BRAND_IMAGES.heroMortiseLock,
-            },
-          ];
-
-    const summaryText =
-      snap.trayItems.length > 0
-        ? snap.trayItems
-            .map((i) => `${i.qty}x ${i.name} (${i.finish.split(' ').map((w) => w[0]).join('')})`)
-            .join(', ')
-        : 'General Hardware Quotation Request';
-
-    const newQuote: QuoteRequestRecord = {
-      id: newId,
-      customerName: nameOrFirm.trim(),
-      contactName: nameOrFirm.trim(),
-      contactInfo: contact.trim(),
-      tier,
-      tierDetail,
-      deliveryTarget: 'India Pan-Region Dispatch',
-      deliveryEta: '48-Hour Carton Dispatch',
-      summaryText,
-      status: 'Pending',
-      notes: 'Submitted via Storefront Quote Tray.',
-      lineItems,
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-
-    updateStore((prev) => ({ ...prev, quotes: [newQuote, ...prev.quotes] }));
-    return newId;
-  }, []);
-
-  const submitInlineQuote = useCallback(
-    (nameOrFirm: string, contact: string, requirement: string): string => {
-      const snap = getSnapshot();
-      const newId = `DH-${905 + snap.quotes.length}`;
-      const newQuote: QuoteRequestRecord = {
-        id: newId,
-        customerName: nameOrFirm.trim(),
-        contactName: nameOrFirm.trim(),
-        contactInfo: contact.trim(),
-        tier: 'Contractor',
-        tierDetail: 'Direct Quotation Desk Inquiry',
-        deliveryTarget: 'Client Site Address Pending',
-        deliveryEta: '4-Hour Quotation Turnaround',
-        summaryText: requirement.trim() || 'Custom Architectural Hardware Schedule',
-        status: 'Pending',
-        notes: requirement.trim() || 'Requested itemized pricing from Direct Quotation Desk.',
-        lineItems: [
-          {
-            sku: 'DH-W180',
-            name: 'Apex Window Stay W-180',
-            specLabel: 'DH-W180 · 300mm Track',
-            finish: 'Brushed Nickel',
-            qty: 20,
-            unitRate: 420,
-            image: BRAND_IMAGES.prodWindowStay,
-          },
-        ],
-        createdAt: new Date().toISOString().slice(0, 10),
-      };
-
-      updateStore((prev) => ({ ...prev, quotes: [newQuote, ...prev.quotes] }));
-      return newId;
+  const submitTrayQuote = useCallback(
+    async (nameOrFirm: string, contact: string): Promise<string> => {
+      const currentTray = getTraySnapshot();
+      const res = await fetch('/api/quotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: nameOrFirm.trim(),
+          contactInfo: contact.trim(),
+          items: currentTray,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to submit quote request.')
+        );
+      }
+      const data = (await res.json()) as { quote: QuoteRequestRecord };
+      if (adminToken) {
+        setQuotes((prev) => [data.quote, ...prev]);
+      }
+      return data.quote.id;
     },
-    []
+    [adminToken]
   );
 
-  const toggleProductStock = useCallback((sku: string) => {
-    updateStore((prev) => ({
-      ...prev,
-      products: prev.products.map((prod) =>
-        prod.sku === sku
-          ? {
-              ...prod,
-              stockStatus: prod.stockStatus === 'In Stock' ? 'Low Stock' : 'In Stock',
-            }
-          : prod
-      ),
-    }));
-  }, []);
+  const submitInlineQuote = useCallback(
+    async (
+      nameOrFirm: string,
+      contact: string,
+      requirement: string
+    ): Promise<string> => {
+      const res = await fetch('/api/quotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: nameOrFirm.trim(),
+          contactInfo: contact.trim(),
+          requirement: requirement.trim(),
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to submit quote request.')
+        );
+      }
+      const data = (await res.json()) as { quote: QuoteRequestRecord };
+      if (adminToken) {
+        setQuotes((prev) => [data.quote, ...prev]);
+      }
+      return data.quote.id;
+    },
+    [adminToken]
+  );
+
+  const toggleProductStock = useCallback(
+    async (sku: string) => {
+      const res = await authFetch(
+        `/api/admin/products/${encodeURIComponent(sku)}`,
+        { method: 'PATCH' }
+      );
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to update stock status.')
+        );
+      }
+      const data = (await res.json()) as { product: HardwareProduct };
+      setProducts((prev) =>
+        prev.map((prod) => (prod.sku === data.product.sku ? data.product : prod))
+      );
+    },
+    [authFetch]
+  );
+
+  const deleteProduct = useCallback(
+    async (sku: string) => {
+      const res = await authFetch(
+        `/api/admin/products/${encodeURIComponent(sku)}`,
+        { method: 'DELETE' }
+      );
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to delete hardware SKU.')
+        );
+      }
+      setProducts((prev) => prev.filter((prod) => prod.sku !== sku));
+    },
+    [authFetch]
+  );
 
   const addProduct = useCallback(
-    (input: {
+    async (input: {
       name: string;
       sku: string;
       categoryLabel: 'Door Locks' | 'Window Stays' | 'Hinges & Latches';
+      unitRateInr?: number;
     }) => {
-      const categoryMap: Record<
-        'Door Locks' | 'Window Stays' | 'Hinges & Latches',
-        { category: ProductCategory; image: string; quickSpec: string; rate: number }
-      > = {
-        'Door Locks': {
-          category: 'locks',
-          image: BRAND_IMAGES.prodMortiseHandle,
-          quickSpec: 'Case: 85mm · Door: 35–55mm · MOQ: 5 sets',
-          rate: 1950,
-        },
-        'Window Stays': {
-          category: 'stays',
-          image: BRAND_IMAGES.prodWindowStay,
-          quickSpec: 'Track: 300mm · Load: 28kg · MOQ: 10 pairs',
-          rate: 480,
-        },
-        'Hinges & Latches': {
-          category: 'hinges',
-          image: BRAND_IMAGES.prodConcealedHinge,
-          quickSpec: 'Load: 80kg/pair · 304 Stainless · MOQ: 6 pcs',
-          rate: 1200,
-        },
-      };
-
-      const meta = categoryMap[input.categoryLabel];
-      const cleanSku = input.sku.trim().toUpperCase();
-      const finishes: FinishName[] = ['Matte Black', 'Satin Brass', 'Brushed Nickel'];
-
-      const newProduct: HardwareProduct = {
-        sku: cleanSku,
-        name: input.name.trim(),
-        category: meta.category,
-        categoryLabel: input.categoryLabel,
-        subtitleTag: `${cleanSku} · ARCHITECTURAL GRADE`,
-        badgeText: 'NEW SKU',
-        description: `Precision-engineered ${input.categoryLabel.toLowerCase()} unit calibrated in matched PVD finishes for residential and commercial openings.`,
-        image: meta.image,
-        galleryImages: [
-          { src: meta.image, alt: input.name.trim() },
-          { src: BRAND_IMAGES.aboutFinishes, alt: 'Matched PVD finishes' },
-        ],
-        finishes,
-        defaultFinish: 'Matte Black',
-        quickSpec: meta.quickSpec,
-        footerMeta: '5-Yr Warranty',
-        sizes: ['Standard Spec', 'Heavy Duty'],
-        unitRateInr: meta.rate,
-        stockStatus: 'In Stock',
-        showInCatalogueGrid: true,
-        mechanicalSpecs: [
-          { label: 'Base Material', value: '304 Stainless / Forged Brass' },
-          { label: 'SKU Reference', value: cleanSku },
-          { label: 'Category', value: input.categoryLabel },
-          { label: 'Quality Standard', value: 'ANSI / ASTM B117 Tested' },
-        ],
-        durabilitySpecs: [
-          { label: 'Coating Process', value: 'Vacuum PVD Electroplate' },
-          { label: 'Salt-Spray Rating', value: '500 Hours (ASTM B117)' },
-          { label: 'Warranty', value: '5-Year Mechanical Replacement' },
-          { label: 'Dispatch Lead', value: '48 Hours Ready Stock' },
-        ],
-        cutoutNotes:
-          'Standard architectural mounting template and stainless fasteners supplied inside each box.',
-      };
-
-      updateStore((prev) => ({ ...prev, products: [newProduct, ...prev.products] }));
+      const res = await authFetch('/api/admin/products', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to save new hardware SKU.')
+        );
+      }
+      const data = (await res.json()) as { product: HardwareProduct };
+      setProducts((prev) => [data.product, ...prev]);
     },
-    []
+    [authFetch]
   );
 
-  const advanceQuoteStatus = useCallback((quoteId: string) => {
-    updateStore((prev) => ({
-      ...prev,
-      quotes: prev.quotes.map((q) => {
-        if (q.id !== quoteId) return q;
-        const nextStatus: QuoteStatus = q.status === 'Pending' ? 'Quoted' : 'Dispatched';
-        return { ...q, status: nextStatus };
-      }),
-    }));
-  }, []);
-
   const updateQuoteDetails = useCallback(
-    (
+    async (
       quoteId: string,
       updates: Partial<Pick<QuoteRequestRecord, 'status' | 'notes' | 'lineItems'>>
     ) => {
-      updateStore((prev) => ({
-        ...prev,
-        quotes: prev.quotes.map((q) => (q.id === quoteId ? { ...q, ...updates } : q)),
-      }));
+      const res = await authFetch(
+        `/api/admin/quotes/${encodeURIComponent(quoteId)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify(updates),
+        }
+      );
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to update quote record.')
+        );
+      }
+      const data = (await res.json()) as { quote: QuoteRequestRecord };
+      setQuotes((prev) =>
+        prev.map((q) => (q.id === data.quote.id ? data.quote : q))
+      );
     },
-    []
+    [authFetch]
   );
 
-  const approveDealer = useCallback((dealerId: string) => {
-    updateStore((prev) => ({
-      ...prev,
-      dealers: prev.dealers.map((d) =>
-        d.id === dealerId
-          ? {
-              ...d,
-              status: 'Active' as DealerStatus,
-              monthlyCartons:
-                d.monthlyCartons === 'New Applicant' ? '12 cartons' : d.monthlyCartons,
-            }
-          : d
-      ),
-    }));
-  }, []);
+  const advanceQuoteStatus = useCallback(
+    async (quoteId: string) => {
+      const current = quotes.find((q) => q.id === quoteId);
+      if (!current) return;
+      const nextStatus: QuoteStatus =
+        current.status === 'Pending' ? 'Quoted' : 'Dispatched';
+      await updateQuoteDetails(quoteId, { status: nextStatus });
+    },
+    [quotes, updateQuoteDetails]
+  );
+
+  const approveDealer = useCallback(
+    async (dealerId: string) => {
+      const res = await authFetch(
+        `/api/admin/dealers/${encodeURIComponent(dealerId)}`,
+        { method: 'PATCH' }
+      );
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to approve dealer partner.')
+        );
+      }
+      const data = (await res.json()) as { dealer: DealerPartner };
+      setDealers((prev) =>
+        prev.map((d) => (d.id === data.dealer.id ? data.dealer : d))
+      );
+    },
+    [authFetch]
+  );
 
   const addDealer = useCallback(
-    (input: { name: string; cityAndPhone: string; tier: DealerTier }) => {
-      const newDealer: DealerPartner = {
-        id: `dlr-${Date.now()}`,
-        name: input.name.trim(),
-        cityAndPhone: input.cityAndPhone.trim(),
-        tier: input.tier,
-        monthlyCartons: '0 cartons',
-        status: 'Active',
-      };
-      updateStore((prev) => ({ ...prev, dealers: [newDealer, ...prev.dealers] }));
+    async (input: { name: string; cityAndPhone: string; tier: DealerTier }) => {
+      const res = await authFetch('/api/admin/dealers', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to register dealer partner.')
+        );
+      }
+      const data = (await res.json()) as { dealer: DealerPartner };
+      setDealers((prev) => [data.dealer, ...prev]);
     },
-    []
+    [authFetch]
   );
 
   const value = useMemo<DeltaHardwareContextValue>(
@@ -423,6 +554,10 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       trayItems,
       quotes,
       dealers,
+      adminToken,
+      adminUser,
+      adminAuthStatus,
+      adminLoading,
       isQuoteModalOpen,
       openQuoteModal,
       closeQuoteModal,
@@ -431,7 +566,13 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       clearTray,
       submitTrayQuote,
       submitInlineQuote,
+      checkAdminAuthStatus,
+      setupFirstAdmin,
+      loginAdmin,
+      logoutAdmin,
+      refreshAdminData,
       toggleProductStock,
+      deleteProduct,
       addProduct,
       advanceQuoteStatus,
       updateQuoteDetails,
@@ -443,6 +584,10 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       trayItems,
       quotes,
       dealers,
+      adminToken,
+      adminUser,
+      adminAuthStatus,
+      adminLoading,
       isQuoteModalOpen,
       openQuoteModal,
       closeQuoteModal,
@@ -451,7 +596,13 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       clearTray,
       submitTrayQuote,
       submitInlineQuote,
+      checkAdminAuthStatus,
+      setupFirstAdmin,
+      loginAdmin,
+      logoutAdmin,
+      refreshAdminData,
       toggleProductStock,
+      deleteProduct,
       addProduct,
       advanceQuoteStatus,
       updateQuoteDetails,

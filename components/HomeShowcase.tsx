@@ -113,6 +113,8 @@ export function HomeShowcase() {
   const [deskName, setDeskName] = useState('');
   const [deskContact, setDeskContact] = useState('');
   const [deskRequirement, setDeskRequirement] = useState('');
+  const [deskSubmitting, setDeskSubmitting] = useState(false);
+  const [deskError, setDeskError] = useState<string | null>(null);
   const [deskSubmittedId, setDeskSubmittedId] = useState<string | null>(null);
 
   const catalogueProducts = useMemo(
@@ -159,14 +161,24 @@ export function HomeShowcase() {
     }, 900);
   };
 
-  const handleDeskSubmit = (e: React.FormEvent) => {
+  const handleDeskSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deskName.trim() || !deskContact.trim()) return;
-    const refId = submitInlineQuote(deskName, deskContact, deskRequirement);
-    setDeskSubmittedId(refId);
-    setDeskName('');
-    setDeskContact('');
-    setDeskRequirement('');
+    setDeskError(null);
+    setDeskSubmitting(true);
+    try {
+      const refId = await submitInlineQuote(deskName, deskContact, deskRequirement);
+      setDeskSubmittedId(refId);
+      setDeskName('');
+      setDeskContact('');
+      setDeskRequirement('');
+    } catch (err) {
+      setDeskError(
+        err instanceof Error ? err.message : 'Unable to send quote request.'
+      );
+    } finally {
+      setDeskSubmitting(false);
+    }
   };
 
   return (
@@ -1080,7 +1092,11 @@ export function HomeShowcase() {
               </label>
 
               <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
-                {deskSubmittedId ? (
+                {deskError ? (
+                  <span className="font-label text-label-sm text-light-primary" role="alert">
+                    {deskError}
+                  </span>
+                ) : deskSubmittedId ? (
                   <span className="font-label text-label-sm text-light-secondary" role="status">
                     Quote request #{deskSubmittedId} received! Our desk will respond within 4 hours.
                   </span>
@@ -1089,9 +1105,10 @@ export function HomeShowcase() {
                 )}
                 <button
                   type="submit"
-                  className="ml-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap"
+                  disabled={deskSubmitting}
+                  className="ml-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-150 whitespace-nowrap disabled:opacity-60"
                 >
-                  <span>Send Quote Request</span>
+                  <span>{deskSubmitting ? 'Sending...' : 'Send Quote Request'}</span>
                   <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
               </div>

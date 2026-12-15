@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Plus, Send, Trash2 } from 'lucide-react';
+import { Plus, Save, Send, Trash2 } from 'lucide-react';
 import { formatINR, QuoteLineItem } from '@/lib/hardware-data';
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { AdminShell } from '@/components/AdminShell';
@@ -11,25 +11,39 @@ interface AdminQuoteBuilderViewProps {
   initialQuoteId?: string;
 }
 
+interface QuoteDraft {
+  lineItems: QuoteLineItem[];
+  notes: string;
+}
+
 export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewProps) {
-  const { quotes, products, updateQuoteDetails } = useDeltaHardware();
+  const { quotes, products, adminLoading, updateQuoteDetails } = useDeltaHardware();
 
   const [selectedQuoteId, setSelectedQuoteId] = useState<string>(
     initialQuoteId || 'DH-904'
   );
+  const [drafts, setDrafts] = useState<Record<string, QuoteDraft>>({});
   const [sentQuoteId, setSentQuoteId] = useState<string | null>(null);
+  const [savedQuoteId, setSavedQuoteId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [skuToAdd, setSkuToAdd] = useState<string>(products[0]?.sku ?? 'DH-M90');
 
   const activeQuote = useMemo(() => {
+    if (quotes.length === 0) return null;
     return (
       quotes.find((q) => q.id.toUpperCase() === selectedQuoteId.toUpperCase()) ??
       quotes[0]
     );
   }, [quotes, selectedQuoteId]);
 
-  const lineItems = activeQuote.lineItems;
-  const notes = activeQuote.notes;
-  const quoteSentBanner = sentQuoteId === activeQuote.id;
+  const activeDraft = activeQuote ? drafts[activeQuote.id] : undefined;
+  const lineItems = useMemo(
+    () => activeDraft?.lineItems ?? activeQuote?.lineItems ?? [],
+    [activeDraft, activeQuote]
+  );
+  const notes = activeDraft?.notes ?? activeQuote?.notes ?? '';
+  const hasUnsavedChanges = Boolean(activeDraft);
 
   const subtotal = useMemo(
     () => lineItems.reduce((sum, item) => sum + item.qty * item.unitRate, 0),
@@ -38,12 +52,48 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
   const gst = subtotal * 0.18;
   const grandTotal = subtotal + gst;
 
+  if (!activeQuote) {
+    return (
+      <AdminShell
+        activeSection="quotes-builder"
+        title="Quote Builder"
+        backHref="/admin"
+        backLabel="Back"
+      >
+        <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl text-center">
+          <p className="font-body text-body-lg text-light-on-surface-variant">
+            {adminLoading
+              ? 'Loading quote requests...'
+              : 'No quote requests available yet.'}
+          </p>
+        </div>
+      </AdminShell>
+    );
+  }
+
+  const updateLocalDraft = (next: QuoteDraft) => {
+    setError(null);
+    setSavedQuoteId(null);
+    setDrafts((prev) => ({
+      ...prev,
+      [activeQuote.id]: next,
+    }));
+  };
+
+  const clearLocalDraft = (quoteId: string) => {
+    setDrafts((prev) => {
+      const copy = { ...prev };
+      delete copy[quoteId];
+      return copy;
+    });
+  };
+
   const handleQtyChange = (index: number, nextQty: number) => {
     const safeQty = Math.max(1, Number.isFinite(nextQty) ? nextQty : 1);
     const updated = lineItems.map((item, idx) =>
       idx === index ? { ...item, qty: safeQty } : item
     );
-    updateQuoteDetails(activeQuote.id, { lineItems: updated });
+    updateLocalDraft({ lineItems: updated, notes });
   };
 
   const handleRateChange = (index: number, nextRate: number) => {
@@ -51,12 +101,12 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
     const updated = lineItems.map((item, idx) =>
       idx === index ? { ...item, unitRate: safeRate } : item
     );
-    updateQuoteDetails(activeQuote.id, { lineItems: updated });
+    updateLocalDraft({ lineItems: updated, notes });
   };
 
   const handleRemoveLine = (index: number) => {
     const updated = lineItems.filter((_, idx) => idx !== index);
-    updateQuoteDetails(activeQuote.id, { lineItems: updated });
+    updateLocalDraft({ lineItems: updated, notes });
   };
 
   const handleAddLineItem = () => {
@@ -74,21 +124,52 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
         image: prod.image,
       },
     ];
-    updateQuoteDetails(activeQuote.id, { lineItems: updated });
+    updateLocalDraft({ lineItems: updated, notes });
   };
 
   const handleNotesChange = (nextNotes: string) => {
-    updateQuoteDetails(activeQuote.id, { notes: nextNotes });
+    updateLocalDraft({ lineItems, notes: nextNotes });
   };
 
-  const handleSendOfficialQuote = () => {
-    updateQuoteDetails(activeQuote.id, {
-      status: 'Quoted',
-      notes,
-      lineItems,
-    });
-    setSentQuoteId(activeQuote.id);
+  const handleSaveDraft = async () => {
+    setError(null);
+    setSaving(true);
+    try {
+      await updateQuoteDetails(activeQuote.id, { notes, lineItems });
+      clearLocalDraft(activeQuote.id);
+      setSavedQuoteId(activeQuote.id);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to save quote changes.'
+      );
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const handleSendOfficialQuote = async () => {
+    setError(null);
+    setSaving(true);
+    try {
+      await updateQuoteDetails(activeQuote.id, {
+        status: 'Quoted',
+        notes,
+        lineItems,
+      });
+      clearLocalDraft(activeQuote.id);
+      setSentQuoteId(activeQuote.id);
+      setSavedQuoteId(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to send official quote.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const quoteSentBanner = sentQuoteId === activeQuote.id;
+  const quoteSavedBanner = savedQuoteId === activeQuote.id;
 
   const statusBadgeText =
     activeQuote.status === 'Pending'
@@ -114,6 +195,8 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
             onChange={(e) => {
               setSelectedQuoteId(e.target.value);
               setSentQuoteId(null);
+              setSavedQuoteId(null);
+              setError(null);
             }}
             className="hidden md:block rounded-full bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-1.5 font-mono text-mono-sm text-light-on-surface focus:outline-none focus:border-light-primary"
           >
@@ -128,17 +211,38 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
           >
             {statusBadgeText}
           </span>
+          {hasUnsavedChanges && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleSaveDraft()}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm hover:bg-light-surface-container transition-colors whitespace-nowrap disabled:opacity-60"
+            >
+              <Save className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Save Draft</span>
+            </button>
+          )}
           <button
             type="button"
-            onClick={handleSendOfficialQuote}
-            className="inline-flex items-center gap-gutter-xs px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform whitespace-nowrap"
+            disabled={saving}
+            onClick={() => void handleSendOfficialQuote()}
+            className="inline-flex items-center gap-gutter-xs px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform whitespace-nowrap disabled:opacity-60"
           >
             <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Send Quote</span>
+            <span>{saving ? 'Saving...' : 'Send Quote'}</span>
           </button>
         </>
       }
     >
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg bg-light-error-container text-light-on-error-container px-gutter-lg py-gutter-md font-body text-body-md"
+        >
+          {error}
+        </div>
+      )}
+
       {/* Customer & Project Info Strip */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
         <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
@@ -323,7 +427,12 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
             </label>
             {quoteSentBanner && (
               <p className="font-label text-label-lg text-light-secondary mt-2" role="status">
-                Official PDF quote sent to {activeQuote.customerName} ({activeQuote.contactInfo}).
+                Official quote saved and sent to {activeQuote.customerName} ({activeQuote.contactInfo}).
+              </p>
+            )}
+            {quoteSavedBanner && !quoteSentBanner && (
+              <p className="font-label text-label-sm text-light-secondary mt-2" role="status">
+                Draft changes saved for Quote #{activeQuote.id}.
               </p>
             )}
           </div>

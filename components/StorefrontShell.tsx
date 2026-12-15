@@ -29,6 +29,8 @@ export function StorefrontShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [nameOrFirm, setNameOrFirm] = useState('');
   const [contact, setContact] = useState('');
+  const [submittingQuote, setSubmittingQuote] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
   const [submittedQuoteId, setSubmittedQuoteId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,17 +44,28 @@ export function StorefrontShell({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isQuoteModalOpen, mobileMenuOpen, closeQuoteModal]);
 
-  const handleModalSubmit = (e: React.FormEvent) => {
+  const handleModalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nameOrFirm.trim() || !contact.trim()) return;
-    const refId = submitTrayQuote(nameOrFirm, contact);
-    setSubmittedQuoteId(refId);
-    setNameOrFirm('');
-    setContact('');
+    setQuoteError(null);
+    setSubmittingQuote(true);
+    try {
+      const refId = await submitTrayQuote(nameOrFirm, contact);
+      setSubmittedQuoteId(refId);
+      setNameOrFirm('');
+      setContact('');
+    } catch (err) {
+      setQuoteError(
+        err instanceof Error ? err.message : 'Unable to submit quote request.'
+      );
+    } finally {
+      setSubmittingQuote(false);
+    }
   };
 
   const handleCloseQuoteModal = () => {
     setSubmittedQuoteId(null);
+    setQuoteError(null);
     closeQuoteModal();
   };
 
@@ -304,6 +317,14 @@ export function StorefrontShell({
                       className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                     />
                   </label>
+                  {quoteError && (
+                    <p
+                      className="font-body text-body-md text-light-on-error-container bg-light-error-container rounded-md px-gutter-md py-2"
+                      role="alert"
+                    >
+                      {quoteError}
+                    </p>
+                  )}
                   {submittedQuoteId && (
                     <p className="font-label text-label-lg text-light-secondary" role="status">
                       Quote request sent! Reference #{submittedQuoteId}.
@@ -323,9 +344,10 @@ export function StorefrontShell({
                 <button
                   type="submit"
                   form="modal-quote-form"
-                  className="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors"
+                  disabled={submittingQuote}
+                  className="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors disabled:opacity-60"
                 >
-                  Send Quote Request
+                  {submittingQuote ? 'Sending...' : 'Send Quote Request'}
                 </button>
               </footer>
             </motion.div>

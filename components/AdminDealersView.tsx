@@ -9,7 +9,7 @@ import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { AdminShell } from '@/components/AdminShell';
 
 export function AdminDealersView() {
-  const { dealers, approveDealer, addDealer } = useDeltaHardware();
+  const { dealers, adminLoading, approveDealer, addDealer } = useDeltaHardware();
 
   const [tierFilter, setTierFilter] = useState<'all' | DealerTier>('all');
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -17,6 +17,10 @@ export function AdminDealersView() {
   const [newDealerName, setNewDealerName] = useState('');
   const [newDealerCity, setNewDealerCity] = useState('');
   const [newDealerTier, setNewDealerTier] = useState<DealerTier>('Platinum');
+  const [savingDealer, setSavingDealer] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -33,18 +37,42 @@ export function AdminDealersView() {
   const activeDealersTotal = 350 + dealers.filter((d) => d.status === 'Active').length;
   const pendingApplicationsCount = 8 + dealers.filter((d) => d.status === 'Pending').length;
 
-  const handleAddDealerSubmit = (e: React.FormEvent) => {
+  const handleAddDealerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDealerName.trim() || !newDealerCity.trim()) return;
-    addDealer({
-      name: newDealerName,
-      cityAndPhone: newDealerCity,
-      tier: newDealerTier,
-    });
-    setNewDealerName('');
-    setNewDealerCity('');
-    setNewDealerTier('Platinum');
-    setAddModalOpen(false);
+    setModalError(null);
+    setSavingDealer(true);
+    try {
+      await addDealer({
+        name: newDealerName,
+        cityAndPhone: newDealerCity,
+        tier: newDealerTier,
+      });
+      setNewDealerName('');
+      setNewDealerCity('');
+      setNewDealerTier('Platinum');
+      setAddModalOpen(false);
+    } catch (err) {
+      setModalError(
+        err instanceof Error ? err.message : 'Unable to register dealer partner.'
+      );
+    } finally {
+      setSavingDealer(false);
+    }
+  };
+
+  const handleApproveDealer = async (dealerId: string) => {
+    setActionError(null);
+    setApprovingId(dealerId);
+    try {
+      await approveDealer(dealerId);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Unable to approve dealer partner.'
+      );
+    } finally {
+      setApprovingId(null);
+    }
   };
 
   return (
@@ -62,6 +90,15 @@ export function AdminDealersView() {
         </button>
       }
     >
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-lg bg-light-error-container text-light-on-error-container px-gutter-lg py-gutter-md font-body text-body-md"
+        >
+          {actionError}
+        </div>
+      )}
+
       {/* Regional Summary Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
         <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
@@ -147,7 +184,9 @@ export function AdminDealersView() {
                     colSpan={5}
                     className="py-8 px-gutter-lg text-center text-light-on-surface-variant"
                   >
-                    No partners match this tier filter.
+                    {adminLoading
+                      ? 'Loading B2B partners...'
+                      : 'No partners match this tier filter.'}
                   </td>
                 </tr>
               ) : (
@@ -197,10 +236,11 @@ export function AdminDealersView() {
                         ) : (
                           <button
                             type="button"
-                            onClick={() => approveDealer(dealer.id)}
-                            className="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors"
+                            disabled={approvingId === dealer.id}
+                            onClick={() => void handleApproveDealer(dealer.id)}
+                            className="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors disabled:opacity-60"
                           >
-                            Approve
+                            {approvingId === dealer.id ? 'Approving...' : 'Approve'}
                           </button>
                         )}
                       </td>
@@ -293,19 +333,31 @@ export function AdminDealersView() {
                     <option value="Contractor">Contractor</option>
                   </select>
                 </label>
+                {modalError && (
+                  <p
+                    role="alert"
+                    className="rounded-md bg-light-error-container text-light-on-error-container px-gutter-md py-2 text-body-md"
+                  >
+                    {modalError}
+                  </p>
+                )}
                 <div className="flex justify-end gap-gutter-sm pt-gutter-sm">
                   <button
                     type="button"
-                    onClick={() => setAddModalOpen(false)}
+                    onClick={() => {
+                      setModalError(null);
+                      setAddModalOpen(false);
+                    }}
                     className="px-gutter-lg py-2 rounded-full border border-light-outline-variant font-label text-label-lg"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"
+                    disabled={savingDealer}
+                    className="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60"
                   >
-                    Add Partner
+                    {savingDealer ? 'Saving...' : 'Add Partner'}
                   </button>
                 </div>
               </form>

@@ -77,10 +77,8 @@ export interface DealerPartner {
 }
 
 export const BRAND_IMAGES = {
-  logoMark:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDRGMFbj7pTVr_IjUR9L8C4_DCDAs3j_daJWu4vIsRFjGCVF0JND9euRtMY8N4bSqZl-UKHN6ygMn5vI7HPdSWm1PpOYWvs52S6tTNoHZOb9pJyvL4PWF4UDvBxCAO_Y3MbRm8LS32ncUxZDg5fXWtHbGggcNL4oM32retmh9O86qiiZAfCNY-qNzOHZTHOhqB7lJ2y8OjkEN87dxwdVitvT3EJMYChRB26JtBdP8K3YzWy_HdSHQNb6w4f',
-  logoLockup:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBqwHy7fQxPZdrDJFM5rLBGL2cbyHqfImDIiPCA-LmVcMj7PhexDu3lBKsi3B7MqsXkXklYEyXlsqBKEyE9xf8UNU48dnscMUeOo1RTVQA6c18OWp0Kl4uABON00DOlrdH3sv5E5NLCS0Eescad1TayRCOwuE4vBOr4XZAyOHUEeqFcCQ2_orMAP-WuVFSAvN7fcLtwmgb382BlpV8o8wk_ypKgcWkYPe8_CMWUtlD4KclyZNeA83EpvCm8',
+  logoMark: '/assets/aistudio/Screenshot_2026-12-15_135017_c738711c.png',
+  logoLockup: '/assets/aistudio/Screenshot_2026-12-15_135006_47b9ba2e.png',
   aboutWorkshop:
     'https://lh3.googleusercontent.com/aida/ALJJyrCBm5zAZIjsdHW_hlwS8lCfcvqjbRULIHEb-kHe-93XAycEjIUnaHeSukdET_t0YT7gK-QR7G2L-T1TFvevXI_LQoz7ekovNEOlXSZrQf1xTm2T7dUS59Dm6yzkBtH9xOpcV6e5WNF-1FumGtPCKTpbHQl_joszfP38t_bk5fCHzFPV9XYhQiDA5M8gQkS4QfqaPAhWI9CFFVwkL-KDAzqpDL8NeqxqnoaMabLaq25Fp4akV6JxMaO8yg',
   aboutFinishes:
