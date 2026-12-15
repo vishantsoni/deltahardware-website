@@ -69,19 +69,34 @@ function parseJsonColumn<T>(val: unknown, fallback: T): T {
   return val as T;
 }
 
-export function sanitizeImageValue(raw: unknown, fallback: string): string {
-  if (typeof raw !== 'string') return fallback;
+export function validateImageSource(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();
-  if (!trimmed) return fallback;
-  if (trimmed.startsWith('/assets/')) return trimmed.slice(0, 500);
-  if (trimmed.startsWith('https://')) return trimmed.slice(0, 500);
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/assets/') && !trimmed.includes('..') && trimmed.length <= 500) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('https://') && trimmed.length <= 500) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:') {
+        return trimmed;
+      }
+    } catch {
+      return null;
+    }
+  }
   if (
     /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed) &&
     trimmed.length <= 750_000
   ) {
     return trimmed;
   }
-  return fallback;
+  return null;
+}
+
+export function sanitizeImageValue(raw: unknown, fallback: string): string {
+  return validateImageSource(raw) ?? fallback;
 }
 
 export function sanitizeAttributes(

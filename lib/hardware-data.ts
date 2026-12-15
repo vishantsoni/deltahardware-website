@@ -157,15 +157,6 @@ export const BRAND_IMAGES = {
   prodSlidingLatch: '/assets/hardware/pvd_finishes_lab.jpg',
 };
 
-export const PRESET_HARDWARE_IMAGES: { label: string; src: string }[] = [
-  { label: 'Matte Black Mortise Lock', src: '/assets/hardware/mortise_lock_black.jpg' },
-  { label: '304 Stainless Window Stay', src: '/assets/hardware/window_stay_steel.jpg' },
-  { label: 'Brushed Nickel Smart Deadbolt', src: '/assets/hardware/smart_deadbolt_nickel.jpg' },
-  { label: 'Satin Brass Concealed Hinge & Lock', src: '/assets/hardware/concealed_hinge_brass.jpg' },
-  { label: 'Matched PVD Finish Trio', src: '/assets/hardware/pvd_finishes_lab.jpg' },
-  { label: 'CNC Manufacturing Workshop', src: '/assets/hardware/cnc_workshop_india.jpg' },
-];
-
 export const INITIAL_CATEGORIES: HardwareCategory[] = [
   {
     slug: 'locks',

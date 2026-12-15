@@ -2,7 +2,6 @@
 
 import React, { useId, useState } from 'react';
 import { ImagePlus, Upload } from 'lucide-react';
-import { PRESET_HARDWARE_IMAGES } from '@/lib/hardware-data';
 import { HardwareImage } from '@/components/HardwareImage';
 
 interface ImagePickerFieldProps {
@@ -67,7 +66,6 @@ export function ImagePickerField({
   const [processing, setProcessing] = useState(false);
 
   const isUploadedDataUri = value.startsWith('data:image/');
-  const isPreset = PRESET_HARDWARE_IMAGES.some((p) => p.src === value);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -108,7 +106,7 @@ export function ImagePickerField({
           {value ? (
             <HardwareImage
               src={value}
-              alt={label || 'Variant image preview'}
+              alt={label || 'Image preview'}
               fill
               className="object-cover"
             />
@@ -119,7 +117,7 @@ export function ImagePickerField({
           )}
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-2">
+        <div className="flex-1 min-w-0 w-full flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <label
               htmlFor={inputId}
@@ -135,36 +133,19 @@ export function ImagePickerField({
                 className="sr-only"
               />
             </label>
-
-            <select
-              aria-label="Choose studio hardware photo preset"
-              value={isPreset ? value : ''}
-              onChange={(e) => {
-                if (e.target.value) {
-                  setUploadError(null);
-                  onChange(e.target.value);
-                }
-              }}
-              className="flex-1 min-w-[150px] rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
-            >
-              <option value="">Studio presets...</option>
-              {PRESET_HARDWARE_IMAGES.map((preset) => (
-                <option key={preset.src} value={preset.src}>
-                  {preset.label}
-                </option>
-              ))}
-            </select>
           </div>
 
           {isUploadedDataUri ? (
             <div className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-secondary-container/60 text-light-on-secondary-container font-mono text-mono-sm">
-              <span className="truncate">Custom uploaded image (saved in MySQL)</span>
+              <span className="truncate">
+                Custom uploaded image (saved in MySQL)
+              </span>
               <button
                 type="button"
-                onClick={() => onChange(PRESET_HARDWARE_IMAGES[0].src)}
+                onClick={() => onChange('')}
                 className="underline shrink-0 hover:opacity-80"
               >
-                Reset
+                Use URL instead
               </button>
             </div>
           ) : (
