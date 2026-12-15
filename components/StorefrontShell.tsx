@@ -1,0 +1,416 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { FileText, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BRAND_IMAGES } from '@/lib/hardware-data';
+import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
+import { HardwareImage } from '@/components/HardwareImage';
+
+interface StorefrontShellProps {
+  activePage?: 'home' | 'catalogue' | 'about';
+  children: React.ReactNode;
+}
+
+export function StorefrontShell({
+  activePage = 'home',
+  children,
+}: StorefrontShellProps) {
+  const {
+    trayItems,
+    isQuoteModalOpen,
+    openQuoteModal,
+    closeQuoteModal,
+    removeFromTray,
+    submitTrayQuote,
+  } = useDeltaHardware();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [nameOrFirm, setNameOrFirm] = useState('');
+  const [contact, setContact] = useState('');
+  const [submittedQuoteId, setSubmittedQuoteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (isQuoteModalOpen) closeQuoteModal();
+        if (mobileMenuOpen) setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isQuoteModalOpen, mobileMenuOpen, closeQuoteModal]);
+
+  const handleModalSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nameOrFirm.trim() || !contact.trim()) return;
+    const refId = submitTrayQuote(nameOrFirm, contact);
+    setSubmittedQuoteId(refId);
+    setNameOrFirm('');
+    setContact('');
+  };
+
+  const handleCloseQuoteModal = () => {
+    setSubmittedQuoteId(null);
+    closeQuoteModal();
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Sticky Architectural Header */}
+      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 md:h-20 flex items-center justify-between gap-gutter-md">
+          <Link
+            href="/"
+            className="flex items-center gap-gutter-sm group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-md shrink-0"
+          >
+            <div className="relative w-10 h-10 shrink-0 rounded-sm overflow-hidden transition-transform duration-150 group-hover:scale-105">
+              <HardwareImage
+                src={BRAND_IMAGES.logoMark}
+                alt="DELTAHARDWARE logo"
+                fill
+                sizes="40px"
+                className="object-contain"
+              />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-headline text-title-lg tracking-tight text-light-on-surface whitespace-nowrap">
+                DELTAHARDWARE
+              </span>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant hidden sm:inline whitespace-nowrap">
+                LOCKS · WINDOW STAYS · HINGES
+              </span>
+            </div>
+          </Link>
+
+          <nav
+            aria-label="Primary"
+            className="hidden md:flex items-center gap-gutter-lg lg:gap-gutter-xl"
+          >
+            <Link
+              href="/#collections"
+              className={`font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                activePage === 'home'
+                  ? 'text-light-on-surface hover:text-light-primary'
+                  : 'text-light-on-surface hover:text-light-primary'
+              }`}
+            >
+              Collections
+            </Link>
+            <Link
+              href="/#catalogue"
+              className={`font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                activePage === 'catalogue'
+                  ? 'text-light-primary'
+                  : 'text-light-on-surface hover:text-light-primary'
+              }`}
+            >
+              Catalogue
+            </Link>
+            <Link
+              href="/about"
+              className={`font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                activePage === 'about'
+                  ? 'text-light-primary'
+                  : 'text-light-on-surface hover:text-light-primary'
+              }`}
+            >
+              About Us
+            </Link>
+            <Link
+              href="/#quote-desk"
+              className="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap shrink-0 transition-colors duration-150"
+            >
+              Request Quote
+            </Link>
+            <Link
+              href="/admin"
+              className="font-label text-label-lg text-light-secondary hover:text-light-primary whitespace-nowrap shrink-0 transition-colors duration-150"
+            >
+              Admin
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-gutter-sm min-w-0 shrink-0">
+            <button
+              type="button"
+              onClick={openQuoteModal}
+              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-transform duration-150 hover:bg-light-primary-container active:scale-95 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+            >
+              <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Quote Tray</span>
+              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-mono text-mono-sm tabular-nums">
+                {trayItems.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-150"
+            >
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="flex-1">
+        {children}
+      </main>
+
+      {/* Shared Footer */}
+      <footer className="bg-light-inverse-surface text-light-inverse-on-surface py-gutter-xl">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-sm">
+            <div className="relative w-8 h-8 rounded-sm overflow-hidden shrink-0">
+              <HardwareImage
+                src={BRAND_IMAGES.logoMark}
+                alt="DELTAHARDWARE logo"
+                fill
+                sizes="32px"
+                className="object-contain"
+              />
+            </div>
+            <span className="font-headline text-title-md">DELTAHARDWARE</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-gutter-lg text-body-md">
+            <Link href="/#catalogue" className="hover:text-light-inverse-primary transition-colors">
+              Catalogue
+            </Link>
+            <Link href="/products/DH-M90" className="hover:text-light-inverse-primary transition-colors">
+              DH-M90 Flagship
+            </Link>
+            <Link href="/about" className="hover:text-light-inverse-primary transition-colors">
+              Finish Lab
+            </Link>
+            <Link href="/admin" className="hover:text-light-inverse-primary transition-colors">
+              Admin Console
+            </Link>
+          </div>
+
+          <p className="font-body text-body-md text-light-inverse-on-surface/85">
+            Architectural Locks, Window Stays &amp; Hinges · Retail &amp; B2B Supply
+          </p>
+        </div>
+      </footer>
+
+      {/* Quote Tray Modal */}
+      <AnimatePresence>
+        {isQuoteModalOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quote-modal-title"
+            aria-describedby="quote-modal-desc"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={handleCloseQuoteModal}
+              className="fixed inset-0 bg-light-inverse-surface/60"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant max-w-lg w-full overflow-hidden shadow-2xl"
+            >
+              <header className="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-light-outline-variant">
+                <div>
+                  <h2 id="quote-modal-title" className="font-headline text-title-lg text-light-on-surface">
+                    Your Quote Tray
+                  </h2>
+                  <p id="quote-modal-desc" className="text-body-md text-light-on-surface-variant mt-1">
+                    Review selected hardware items and send for pricing.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCloseQuoteModal}
+                  aria-label="Close dialog"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high transition-colors"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </header>
+
+              <div className="p-gutter-lg flex flex-col gap-gutter-md max-h-[60vh] overflow-y-auto">
+                <div className="flex flex-col gap-gutter-sm">
+                  {trayItems.length === 0 ? (
+                    <p className="text-body-md text-light-on-surface-variant">
+                      Your quote tray is empty. Add locks or window stays from the catalogue.
+                    </p>
+                  ) : (
+                    trayItems.map((item, idx) => (
+                      <div
+                        key={`${item.sku}-${item.finish}-${idx}`}
+                        className="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant"
+                      >
+                        <div>
+                          <p className="font-label text-label-lg text-light-on-surface">{item.name}</p>
+                          <p className="font-mono text-mono-sm text-light-on-surface-variant">
+                            {item.sku} · {item.finish} · Qty: {item.qty}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFromTray(idx)}
+                          aria-label={`Remove ${item.name}`}
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container-high text-light-on-surface transition-colors"
+                        >
+                          <X className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <form
+                  id="modal-quote-form"
+                  onSubmit={handleModalSubmit}
+                  className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant"
+                >
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-sm text-light-on-surface">
+                      Your Name / Firm
+                    </span>
+                    <input
+                      required
+                      type="text"
+                      value={nameOrFirm}
+                      onChange={(e) => setNameOrFirm(e.target.value)}
+                      placeholder="Enter your name or company"
+                      className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-sm text-light-on-surface">
+                      Email or WhatsApp Number
+                    </span>
+                    <input
+                      required
+                      type="text"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      placeholder="orders@firm.in or +91 98XXX XXXXX"
+                      className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                    />
+                  </label>
+                  {submittedQuoteId && (
+                    <p className="font-label text-label-lg text-light-secondary" role="status">
+                      Quote request sent! Reference #{submittedQuoteId}.
+                    </p>
+                  )}
+                </form>
+              </div>
+
+              <footer className="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant">
+                <button
+                  type="button"
+                  onClick={handleCloseQuoteModal}
+                  className="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  form="modal-quote-form"
+                  className="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors"
+                >
+                  Send Quote Request
+                </button>
+              </footer>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div
+            className="fixed inset-0 z-50 flex justify-end"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-drawer-title"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 bg-light-inverse-surface/60"
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 rounded-l-xl bg-light-surface-container-lowest text-light-on-surface border-l border-light-outline-variant max-w-xs w-full h-full flex flex-col shadow-2xl"
+            >
+              <header className="flex items-center justify-between p-gutter-lg border-b border-light-outline-variant">
+                <h2 id="mobile-drawer-title" className="font-headline text-title-lg">
+                  DELTAHARDWARE
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </header>
+              <nav aria-label="Mobile" className="p-gutter-lg flex flex-col gap-gutter-md">
+                <Link
+                  href="/#collections"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
+                >
+                  Collections
+                </Link>
+                <Link
+                  href="/#catalogue"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
+                >
+                  Catalogue
+                </Link>
+                <Link
+                  href="/about"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
+                >
+                  About Us
+                </Link>
+                <Link
+                  href="/#quote-desk"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
+                >
+                  Request Quote
+                </Link>
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-light-primary py-2"
+                >
+                  Admin Console
+                </Link>
+              </nav>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -1,0 +1,1361 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DELTAHARDWARE — Editorial Showcase V2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f77a78f003103da4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C41E12',
+        'finish-matte-black': '#1E1D1C',
+        'finish-satin-brass': '#C59B43',
+        'finish-brushed-nickel': '#9EA3A6',
+        'light-primary': '#C41E12',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9E160C',
+        'light-on-primary-container': '#FFDAD6',
+        'light-secondary': '#356663',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B6EAE5',
+        'light-on-secondary-container': '#396B68',
+        'light-tertiary': '#00565D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#007079',
+        'light-on-tertiary-container': '#9DF0FA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F7',
+        'light-on-background': '#161616',
+        'light-surface': '#FAF8F7',
+        'light-surface-dim': '#E8E3E1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F1EF',
+        'light-surface-container': '#EFEAE7',
+        'light-surface-container-high': '#E9E3DF',
+        'light-surface-container-highest': '#E3DCD8',
+        'light-on-surface': '#161616',
+        'light-surface-variant': '#EFE6E4',
+        'light-on-surface-variant': '#524846',
+        'light-outline': '#827673',
+        'light-outline-variant': '#D9CFCB',
+        'light-inverse-surface': '#161616',
+        'light-inverse-on-surface': '#FAF8F7',
+        'light-inverse-primary': '#FF897D',
+        'dark-primary': '#FFB59E',
+        'dark-on-primary': '#5E1700',
+        'dark-primary-container': '#A44A2D',
+        'dark-on-primary-container': '#FFDBD1',
+        'dark-secondary': '#9DD0CC',
+        'dark-on-secondary': '#003735',
+        'dark-secondary-container': '#1D514E',
+        'dark-on-secondary-container': '#8FC2BE',
+        'dark-tertiary': '#81D3DD',
+        'dark-on-tertiary': '#00363B',
+        'dark-tertiary-container': '#007079',
+        'dark-on-tertiary-container': '#9DF0FA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1A110F',
+        'dark-on-background': '#F1DFDA',
+        'dark-surface': '#1A110F',
+        'dark-surface-dim': '#1A110F',
+        'dark-surface-bright': '#423734',
+        'dark-surface-container-lowest': '#140C0A',
+        'dark-surface-container-low': '#231917',
+        'dark-surface-container': '#271D1B',
+        'dark-surface-container-high': '#322825',
+        'dark-surface-container-highest': '#3D322F',
+        'dark-on-surface': '#F1DFDA',
+        'dark-surface-variant': '#56423D',
+        'dark-on-surface-variant': '#DCC1B9',
+        'dark-outline': '#A48B85',
+        'dark-outline-variant': '#56423D',
+        'dark-inverse-surface': '#F1DFDA',
+        'dark-inverse-on-surface': '#392E2B',
+        'dark-inverse-primary': '#9B4427',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'surface-enter': '380ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes imageCrossFade {
+      from {
+        opacity: 0.45;
+        transform: scale(1.03);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .anim-up-1 { animation: fadeSlideUp 480ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-up-2 { animation: fadeSlideUp 480ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both; }
+    .anim-up-3 { animation: fadeSlideUp 480ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both; }
+    .anim-crossfade { animation: imageCrossFade 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-up-1, .anim-up-2, .anim-up-3, .anim-crossfade, .marquee-track {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Architectural Header -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 md:h-20 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-gutter-sm group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRGMFbj7pTVr_IjUR9L8C4_DCDAs3j_daJWu4vIsRFjGCVF0JND9euRtMY8N4bSqZl-UKHN6ygMn5vI7HPdSWm1PpOYWvs52S6tTNoHZOb9pJyvL4PWF4UDvBxCAO_Y3MbRm8LS32ncUxZDg5fXWtHbGggcNL4oM32retmh9O86qiiZAfCNY-qNzOHZTHOhqB7lJ2y8OjkEN87dxwdVitvT3EJMYChRB26JtBdP8K3YzWy_HdSHQNb6w4f" alt="DELTAHARDWARE logo" class="w-10 h-10 object-contain rounded-sm transition-transform duration-state-change group-hover:scale-105" data-stitch-original-src="22254d349dba24ea===../../uploads/screenshot-2026-12-15-135017-c73871.png">
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg tracking-tight text-light-on-surface" data-design-text-token="title-lg">DELTAHARDWARE</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant hidden sm:inline" data-design-text-token="mono-sm">LOCKS · WINDOW STAYS · HINGES</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#collections" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Collections</a>
+          <a href="#catalogue" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Catalogue</a>
+          <a href="#engineering" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Standards</a>
+          <a href="#quote-desk" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Request Quote</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <!-- COMPONENT: button-with-icon -->
+          <button id="open-quote-modal-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:bg-light-primary-container active:scale-95">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">request_quote</span>
+            <span class="hidden sm:inline" data-design-text-token="label-lg">Quote Tray</span>
+            <span id="quote-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation menu" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Editorial Dark-Contrast Hero Showcase -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-lg pb-gutter-xl">
+        <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center overflow-hidden">
+
+          <!-- Hero Left Column -->
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg items-start">
+            <div class="anim-up-1 inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">ARCHITECTURAL GRADE · 2026</span>
+            </div>
+
+            <h1 class="anim-up-2 font-headline text-display-lg-mobile md:text-display-lg text-light-inverse-on-surface text-balance" data-design-text-token="display-lg">
+              Hardware Engineered to Outlast the Door.
+            </h1>
+
+            <p class="anim-up-3 font-body text-body-lg text-light-inverse-on-surface max-w-prose text-pretty" data-design-text-token="body-lg">
+              Solid-forged mortise locks, 304 stainless friction window stays, and 3D concealed hinges—crafted in matched PVD finishes for homes, towers, and dealerships.
+            </p>
+
+            <div class="anim-up-3 flex flex-wrap items-center gap-gutter-md">
+              <a href="#catalogue" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-transform duration-state-change hover:bg-light-primary-container active:scale-95">
+                <span data-design-text-token="label-lg">Explore Catalogue</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+
+              <a href="#quote-desk" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-transform duration-state-change hover:bg-light-surface-container active:scale-95">
+                <span data-design-text-token="label-lg">Bulk &amp; Retail Quote</span>
+              </a>
+            </div>
+
+            <!-- Interactive Hero Product Switcher Tabs -->
+            <div class="anim-up-3 w-full pt-gutter-md border-t border-light-on-surface-variant flex flex-col gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-inverse-primary" data-design-text-token="mono-sm">FEATURED SPOTLIGHT — TAP TO PREVIEW</span>
+              <div class="flex flex-wrap gap-gutter-xs" role="tablist" aria-label="Featured hardware spotlight">
+                <button type="button" role="tab" aria-selected="true" data-hero-idx="0" class="hero-tab px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm transition-colors">
+                  <span data-design-text-token="label-sm">Mortise Lock DH-M90</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-hero-idx="1" class="hero-tab px-gutter-md py-2 rounded-full bg-light-on-surface-variant text-light-inverse-on-surface font-label text-label-sm transition-colors hover:bg-light-primary hover:text-light-on-primary">
+                  <span data-design-text-token="label-sm">Window Stay W-180</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-hero-idx="2" class="hero-tab px-gutter-md py-2 rounded-full bg-light-on-surface-variant text-light-inverse-on-surface font-label text-label-sm transition-colors hover:bg-light-primary hover:text-light-on-primary">
+                  <span data-design-text-token="label-sm">Smart Deadbolt D-402</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Right Interactive Carousel Stage -->
+          <div class="lg:col-span-6 anim-up-2">
+            <div id="hero-carousel" class="relative rounded-lg overflow-hidden bg-light-surface-container border border-light-outline-variant group">
+              <img id="hero-stage-img" src="https://lh3.googleusercontent.com/aida/ALJJyrDKtHj1hEiIen7QlKCf7iJjhMez53AUzPqR31zNmJv04JRrnS72f3A4c3gjsqvMe3ACZo491vtv6AVqQENtl4oj_-h7tBI11sHIFtzwyVq7M0v11PpiPzyk-Cn1tK3-14ySMcfDS8h6X4xvBZ9xDH5FG6D3ZgWMYfRDi9YI3UWDg6uASaqn9eqJJ79yPktDn-0rgaD3BFAE3Cg9BZWhP1aylpTL6b0StVx5upsG8vUoH8d2mhhu9jF87-Sc4Q" alt="Delta Sovereign Mortise Lock DH-M90" class="w-full aspect-[4/3] object-cover anim-crossfade" data-stitch-original-src="028b57e54657987f===../../images/hero_mortise_lock.jpg">
+
+              <!-- Top Slide Counter & Controls -->
+              <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-gutter-sm pointer-events-none">
+                <span id="hero-carousel-counter" class="pointer-events-auto px-gutter-sm py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">01 / 03</span>
+                <div class="pointer-events-auto flex items-center gap-gutter-xs">
+                  <button id="hero-prev-btn" type="button" aria-label="Previous featured hardware" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface border border-light-outline-variant hover:bg-light-primary hover:text-light-on-primary transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+                  </button>
+                  <button id="hero-next-btn" type="button" aria-label="Next featured hardware" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface border border-light-outline-variant hover:bg-light-primary hover:text-light-on-primary transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bottom Overlay Card + Dots -->
+              <div class="absolute bottom-4 left-4 right-4 flex flex-col gap-gutter-xs">
+                <div class="bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+                  <div class="min-w-0">
+                    <span id="hero-stage-sku" class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DH-M90 · SOLID FORGED BRASS</span>
+                    <p id="hero-stage-title" class="font-headline text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Delta Sovereign Mortise Lock</p>
+                  </div>
+                  <button id="hero-stage-quote-btn" type="button" data-quick-add="Delta Sovereign Mortise Lock" data-quick-sku="DH-M90" class="px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors shrink-0">
+                    <span data-design-text-token="label-sm">+ Add to Quote</span>
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-center gap-2 pt-1" role="tablist" aria-label="Carousel slides">
+                  <button type="button" data-hero-dot="0" aria-label="Slide 1" aria-current="true" class="hero-dot w-6 h-2 rounded-full bg-light-primary transition-all duration-state-change"></button>
+                  <button type="button" data-hero-dot="1" aria-label="Slide 2" aria-current="false" class="hero-dot w-2 h-2 rounded-full bg-light-surface-container-lowest/75 hover:bg-light-surface-container-lowest transition-all duration-state-change"></button>
+                  <button type="button" data-hero-dot="2" aria-label="Slide 3" aria-current="false" class="hero-dot w-2 h-2 rounded-full bg-light-surface-container-lowest/75 hover:bg-light-surface-container-lowest transition-all duration-state-change"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Continuous Engineering Marquee -->
+      <div class="bg-light-surface-container-high border-y border-light-outline-variant py-3 overflow-hidden" aria-label="Material and testing highlights">
+        <div class="marquee-track items-center gap-gutter-xl">
+          <div class="flex items-center gap-gutter-xl pr-gutter-xl shrink-0">
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">verified</span>
+              304 STAINLESS STEEL TRACKS
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">lock</span>
+              ANSI GRADE 1 SECURITY
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">window</span>
+              50,000-CYCLE FRICTION STAYS
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">palette</span>
+              MATCHED PVD FINISHES
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">local_shipping</span>
+              48H DEALER DISPATCH
+            </span>
+          </div>
+          <div class="flex items-center gap-gutter-xl pr-gutter-xl shrink-0" aria-hidden="true">
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-primary">verified</span>
+              304 STAINLESS STEEL TRACKS
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-primary">lock</span>
+              ANSI GRADE 1 SECURITY
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-primary">window</span>
+              50,000-CYCLE FRICTION STAYS
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-primary">palette</span>
+              MATCHED PVD FINISHES
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-primary">local_shipping</span>
+              48H DEALER DISPATCH
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Collections Strip -->
+      <section id="collections" class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section">
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div>
+              <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">CORE PRODUCT LINES</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1" data-design-text-token="headline-lg">
+                Curated by Opening Type
+              </h2>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-md" data-design-text-token="body-md">
+              Jump straight to door locksets, casement window stays, or concealed architectural hinges.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Bento Card 1: Door Security -->
+            <a href="#catalogue" data-jump-filter="locks" class="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-card-lift hover:-translate-y-1 hover:border-light-primary">
+              <div class="sm:col-span-7 flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">DOOR SECURITY · 18 MODELS</span>
+                <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Mortise &amp; Smart Locks</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                  Keypad deadbolts and forged lever locksets with silent-latch bodies.
+                </p>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary mt-2" data-design-text-token="label-lg">
+                  Filter Door Locks <span class="material-symbols-outlined text-title-md transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+                </span>
+              </div>
+              <div class="sm:col-span-5 rounded-md overflow-hidden bg-light-surface-container aspect-[4/3]">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSDC0j-8WiN0m5_m2GZOGeSAaylmkwXk2xSoYlH6ERAlkNIBCBRxpcaCpfDq8v8OG1IlwbHbet_DjITcVpKLNgpkwi_GTj02lZWmUoCJYp1-pYCMifX89DI6zewrgiYXKCkdyNVxN9orCqvIfykg6PBABxLde7CwpFqTI4oLqcrAC45LPNhLG1ovh7w5CmBVU3mV7FgBD3vKecYFQHzn7j_D55JZ2pqbtSHyzoGDeS0-8-5CovJpfcSArdil69" alt="Matte black mortise door handle" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="adaa1853dbe1d98d===../../images/prod_mortise_handle.jpg">
+              </div>
+            </a>
+
+            <!-- Bento Card 2: Window Precision -->
+            <a href="#catalogue" data-jump-filter="stays" class="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-card-lift hover:-translate-y-1 hover:border-light-primary">
+              <div class="sm:col-span-7 flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">WINDOW PRECISION · 24 MODELS</span>
+                <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Window Stays &amp; Handles</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                  304 stainless friction stays and multi-point casement locks for uPVC &amp; timber.
+                </p>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-secondary mt-2" data-design-text-token="label-lg">
+                  Filter Window Stays <span class="material-symbols-outlined text-title-md transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+                </span>
+              </div>
+              <div class="sm:col-span-5 rounded-md overflow-hidden bg-light-surface-container aspect-[4/3]">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBCXrWjjmIQRkvnLCVfsQF_NwqSMa7AVSO787esG0ZP8emVgGWX45IN-hP59GH6WHpXMdfVqqxe4V-WpgUfmWNXsmpte2Q4s8gzicSuM6k4P7QixZANb5hprzs9aFpBSTpGvmqvqsfLPJNSdezUWAW1raS_cZotdRafj_ztx9Tnjb1nXtEhi-KszDFqn3QzPzxxVQYUgtG7xdmhZDy9cdyJAm8qd-DFqKoGJFoSLbPaKK-DBniyIUxMZxN2" alt="304 stainless steel friction window stay" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="16da98ba15555a84===../../images/prod_window_stay.jpg">
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Product Catalogue -->
+      <section id="catalogue" class="bg-light-surface-container-low border-y border-light-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">INTERACTIVE CATALOGUE</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+                Select Finish, Inspect Specs &amp; Quote
+              </h2>
+            </div>
+
+            <div class="w-full lg:w-80">
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="flex flex-col gap-gutter-xs">
+                <span class="sr-only">Search hardware catalogue</span>
+                <div class="relative flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                  <input id="catalogue-search" type="search" placeholder="Search locks, stays, SKU..." class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter hardware by category">
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="all" aria-pressed="true" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">All Hardware</span>
+              </button>
+              <button data-component-id="chip-filter-unselected" data-component-type="chip" data-component-variant="filter" data-filter="locks" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Door Locks</span>
+              </button>
+              <button data-component-id="chip-filter-unselected" data-component-type="chip" data-component-variant="filter" data-filter="stays" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Window Stays</span>
+              </button>
+              <button data-component-id="chip-filter-unselected" data-component-type="chip" data-component-variant="filter" data-filter="hinges" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Hinges &amp; Latches</span>
+              </button>
+            </div>
+            <span id="visible-count-label" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">SHOWING 6 OF 6 MODELS</span>
+          </div>
+
+          <!-- 3-Column Product Grid -->
+          <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+            <!-- Card 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="locks" data-name="Delta Pro Deadbolt D-402 smart keypad lock" class="product-card bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-card-lift hover:-translate-y-1.5 hover:border-light-primary">
+              <div>
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCsDcaJf5wYf0ML1v9V1g19Vx14pUNWTYQ0xmF8wrFlIiOT4VPKbCm3_Faku13w83Z3mkaJRUDbG5uGi8jhOSPiASOPAkZ4W4I1p5sFs04bbfhpbHwOvcz7DKeenz7wkt2wimt5sUZO_yFwSMZpf1gORzg2DjXb4iLnBibReWItYNOgzB9UQxTyJjyB47w47FDmmz4nZMoCzFdW5XvFyi8y02cQ-pE2xCTcxe73QoIm8PH0acZOErZIDK9eC0Y" alt="Delta Pro Deadbolt D-402" class="w-full h-full object-cover transition-transform duration-surface-enter hover:scale-105" data-stitch-original-src="5d3048f1b1f34cfc===../../images/prod_smart_deadbolt.jpg">
+                  <span class="finish-pill absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Brushed Nickel</span>
+                  <span class="absolute top-3 right-3 px-gutter-sm py-1 rounded-full bg-light-secondary text-light-on-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">IN STOCK</span>
+                </div>
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <header>
+                    <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DH-D402 · ANSI GRADE 1</span>
+                    <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Delta Pro Deadbolt D-402</h3>
+                  </header>
+                  <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Keypad + mechanical key override deadbolt with anti-drill hardened steel cylinder.
+                  </p>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center gap-2">
+                      <button type="button" aria-label="Brushed Nickel finish" data-finish="Brushed Nickel" class="swatch-btn w-5 h-5 rounded-full bg-finish-brushed-nickel ring-2 ring-offset-2 ring-light-primary transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Matte Black finish" data-finish="Matte Black" class="swatch-btn w-5 h-5 rounded-full bg-finish-matte-black ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Satin Brass finish" data-finish="Satin Brass" class="swatch-btn w-5 h-5 rounded-full bg-finish-satin-brass ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                    </div>
+                    <button type="button" class="spec-toggle font-mono text-mono-sm text-light-primary hover:underline" data-design-text-token="mono-sm">View Specs</button>
+                  </div>
+                  <div class="spec-drawer hidden rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                    Backset: 60/70mm · Door: 38–55mm · MOQ: 5 pcs
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5-Yr Warranty</span>
+                <button type="button" data-add-quote data-product="Delta Pro Deadbolt D-402" data-sku="DH-D402" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                  <span data-design-text-token="label-lg">Add to Quote</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="stays" data-name="Apex Window Stay W-180 friction casement stainless" class="product-card bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-card-lift hover:-translate-y-1.5 hover:border-light-primary">
+              <div>
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBCXrWjjmIQRkvnLCVfsQF_NwqSMa7AVSO787esG0ZP8emVgGWX45IN-hP59GH6WHpXMdfVqqxe4V-WpgUfmWNXsmpte2Q4s8gzicSuM6k4P7QixZANb5hprzs9aFpBSTpGvmqvqsfLPJNSdezUWAW1raS_cZotdRafj_ztx9Tnjb1nXtEhi-KszDFqn3QzPzxxVQYUgtG7xdmhZDy9cdyJAm8qd-DFqKoGJFoSLbPaKK-DBniyIUxMZxN2" alt="Apex Window Stay W-180" class="w-full h-full object-cover transition-transform duration-surface-enter hover:scale-105" data-stitch-original-src="16da98ba15555a84===../../images/prod_window_stay.jpg">
+                  <span class="finish-pill absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Brushed Nickel</span>
+                  <span class="absolute top-3 right-3 px-gutter-sm py-1 rounded-full bg-light-secondary text-light-on-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">BESTSELLER</span>
+                </div>
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <header>
+                    <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DH-W180 · 304 STAINLESS</span>
+                    <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Apex Window Stay W-180</h3>
+                  </header>
+                  <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Heavy-duty 4-bar friction stay with brass slider shoe for smooth, wind-resistant opening.
+                  </p>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center gap-2">
+                      <button type="button" aria-label="Brushed Nickel finish" data-finish="Brushed Nickel" class="swatch-btn w-5 h-5 rounded-full bg-finish-brushed-nickel ring-2 ring-offset-2 ring-light-primary transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Matte Black finish" data-finish="Matte Black" class="swatch-btn w-5 h-5 rounded-full bg-finish-matte-black ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                    </div>
+                    <button type="button" class="spec-toggle font-mono text-mono-sm text-light-primary hover:underline" data-design-text-token="mono-sm">View Specs</button>
+                  </div>
+                  <div class="spec-drawer hidden rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                    Track: 200–450mm · Load: 28kg · MOQ: 10 pairs
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">50,000 Cycles</span>
+                <button type="button" data-add-quote data-product="Apex Window Stay W-180" data-sku="DH-W180" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                  <span data-design-text-token="label-lg">Add to Quote</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="locks" data-name="Vanguard Mortise Handle L-210 door lever lockset" class="product-card bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-card-lift hover:-translate-y-1.5 hover:border-light-primary">
+              <div>
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSDC0j-8WiN0m5_m2GZOGeSAaylmkwXk2xSoYlH6ERAlkNIBCBRxpcaCpfDq8v8OG1IlwbHbet_DjITcVpKLNgpkwi_GTj02lZWmUoCJYp1-pYCMifX89DI6zewrgiYXKCkdyNVxN9orCqvIfykg6PBABxLde7CwpFqTI4oLqcrAC45LPNhLG1ovh7w5CmBVU3mV7FgBD3vKecYFQHzn7j_D55JZ2pqbtSHyzoGDeS0-8-5CovJpfcSArdil69" alt="Vanguard Mortise Handle L-210" class="w-full h-full object-cover transition-transform duration-surface-enter hover:scale-105" data-stitch-original-src="adaa1853dbe1d98d===../../images/prod_mortise_handle.jpg">
+                  <span class="finish-pill absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Matte Black</span>
+                  <span class="absolute top-3 right-3 px-gutter-sm py-1 rounded-full bg-light-secondary text-light-on-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">IN STOCK</span>
+                </div>
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <header>
+                    <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DH-L210 · SOLID FORGED</span>
+                    <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Vanguard Mortise Handle L-210</h3>
+                  </header>
+                  <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Silent-latch mortise body with ergonomic zero-sag spring lever for main and suite doors.
+                  </p>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center gap-2">
+                      <button type="button" aria-label="Matte Black finish" data-finish="Matte Black" class="swatch-btn w-5 h-5 rounded-full bg-finish-matte-black ring-2 ring-offset-2 ring-light-primary transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Satin Brass finish" data-finish="Satin Brass" class="swatch-btn w-5 h-5 rounded-full bg-finish-satin-brass ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Brushed Nickel finish" data-finish="Brushed Nickel" class="swatch-btn w-5 h-5 rounded-full bg-finish-brushed-nickel ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                    </div>
+                    <button type="button" class="spec-toggle font-mono text-mono-sm text-light-primary hover:underline" data-design-text-token="mono-sm">View Specs</button>
+                  </div>
+                  <div class="spec-drawer hidden rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                    Case: 85mm · Door: 35–55mm · MOQ: 5 sets
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Zero-Sag Spring</span>
+                <button type="button" data-add-quote data-product="Vanguard Mortise Handle L-210" data-sku="DH-L210" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                  <span data-design-text-token="label-lg">Add to Quote</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="stays" data-name="Crest Casement Lock C-320 window handle espagnolette" class="product-card bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-card-lift hover:-translate-y-1.5 hover:border-light-primary">
+              <div>
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDMxoy0W6HseCA2qEv3REDrTARaxYx10G3wZYUm-5RPGw9lNbnQIPAdsZLCM-eBg2P-V5ruwFIpRVP1GMfY9e1FOb5uMs9CnYxOdiLqliUb3OaJ8CEyF3pXMz-Itr0wxuuUmHnU_Xb9I2sjj-UDPQJ80FsDJRij-JPI8sqZTBJDFcRIbZ0WgrpwYPUTqnOKKc--AADaSNLO0-O3txl24iYUcdFB0dp2NZ4NY3UivqErns-4sVdpcMxiZud5GcI" alt="Crest Casement Lock C-320" class="w-full h-full object-cover transition-transform duration-surface-enter hover:scale-105" data-stitch-original-src="bd92d1aeb7392491===../../images/prod_casement_lock.jpg">
+                  <span class="finish-pill absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Satin Brass</span>
+                </div>
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <header>
+                    <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DH-C320 · MULTI-POINT</span>
+                    <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Crest Casement Lock C-320</h3>
+                  </header>
+                  <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Key-locking casement handle with positive-stop cam action for timber and uPVC frames.
+                  </p>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center gap-2">
+                      <button type="button" aria-label="Satin Brass finish" data-finish="Satin Brass" class="swatch-btn w-5 h-5 rounded-full bg-finish-satin-brass ring-2 ring-offset-2 ring-light-primary transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Matte Black finish" data-finish="Matte Black" class="swatch-btn w-5 h-5 rounded-full bg-finish-matte-black ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Brushed Nickel finish" data-finish="Brushed Nickel" class="swatch-btn w-5 h-5 rounded-full bg-finish-brushed-nickel ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                    </div>
+                    <button type="button" class="spec-toggle font-mono text-mono-sm text-light-primary hover:underline" data-design-text-token="mono-sm">View Specs</button>
+                  </div>
+                  <div class="spec-drawer hidden rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                    Spindle: 7x40mm · Keyed Alike · MOQ: 10 pcs
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">7mm Spindle</span>
+                <button type="button" data-add-quote data-product="Crest Casement Lock C-320" data-sku="DH-C320" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                  <span data-design-text-token="label-lg">Add to Quote</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 5 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="hinges" data-name="Axis 3D Concealed Hinge H-80 heavy duty door" class="product-card bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-card-lift hover:-translate-y-1.5 hover:border-light-primary">
+              <div>
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOuJFWBYrJoebOuLgTC6o5KPR78OVmxPEDOUC9XpUVt4dZZwY8a_WlBROg-wBfz5_MXmHCajP-mrY2NtMQJKvJtIrfrgZDg3jEd8EO8Y3_ThGmpRkwgQMkZT3QPkZI2mIUioQmoyP9gpWsoiT9pFo7bLftCyGFUDNzYTAup_QhIlGJGDuc7VL2AmPHp_-zJ2M1FAC7iUDc7IP_Yoa5PEHQZ_ucpJlgqbF6p-2lg7qtcB62L-wS9Cv4RQ3YoPsiyg" alt="Axis 3D Concealed Hinge H-80" class="w-full h-full object-cover transition-transform duration-surface-enter hover:scale-105" data-stitch-original-src="122a367a574063af===../../images/prod_concealed_hinge.jpg">
+                  <span class="finish-pill absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Satin Brass</span>
+                </div>
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <header>
+                    <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DH-H80 · 80KG RATED</span>
+                    <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Axis 3D Concealed Hinge H-80</h3>
+                  </header>
+                  <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Invisible 180-degree opening door hinge with 3-axis micro-adjustment after installation.
+                  </p>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center gap-2">
+                      <button type="button" aria-label="Satin Brass finish" data-finish="Satin Brass" class="swatch-btn w-5 h-5 rounded-full bg-finish-satin-brass ring-2 ring-offset-2 ring-light-primary transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Matte Black finish" data-finish="Matte Black" class="swatch-btn w-5 h-5 rounded-full bg-finish-matte-black ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Brushed Nickel finish" data-finish="Brushed Nickel" class="swatch-btn w-5 h-5 rounded-full bg-finish-brushed-nickel ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                    </div>
+                    <button type="button" class="spec-toggle font-mono text-mono-sm text-light-primary hover:underline" data-design-text-token="mono-sm">View Specs</button>
+                  </div>
+                  <div class="spec-drawer hidden rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                    Load: 80kg/pair · 3D Adj: ±3mm · MOQ: 6 pcs
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">180° Opening</span>
+                <button type="button" data-add-quote data-product="Axis 3D Concealed Hinge H-80" data-sku="DH-H80" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                  <span data-design-text-token="label-lg">Add to Quote</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 6 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="hinges" data-name="Linear Sliding Door Lock S-115 flush pull latch" class="product-card bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-card-lift hover:-translate-y-1.5 hover:border-light-primary">
+              <div>
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCC-gVcMLJeMEJYoBdGuJVHr7QPZNeQQNc1QGB8oGMl5cekMr1dFDd_chMrIaRkgyniABw8KskrtY4KpVdpypxyFbfQx6sFS8RmWQGGZC9AILuInBdGNMic9rbw5TgqFx9Fo2TtsimFM59KmUmwrY8e0rZSB8jx4O4Ugijf1yvmvQHksnV0-_p7r3vAJM8YjRTYcASh-Ozukm7MSpqQ6AwMrnNZokCgXPi-cjQS_CMeApOw_9vKsM-IwQmgRA" alt="Linear Sliding Door Lock S-115" class="w-full h-full object-cover transition-transform duration-surface-enter hover:scale-105" data-stitch-original-src="8b35dc56e4e22ab3===../../images/prod_sliding_latch.jpg">
+                  <span class="finish-pill absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Matte Black</span>
+                </div>
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <header>
+                    <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DH-S115 · FLUSH HOOK</span>
+                    <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Linear Sliding Door Lock S-115</h3>
+                  </header>
+                  <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Recessed pocket-door hook lock with edge pull for wardrobe and patio sliding panels.
+                  </p>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center gap-2">
+                      <button type="button" aria-label="Matte Black finish" data-finish="Matte Black" class="swatch-btn w-5 h-5 rounded-full bg-finish-matte-black ring-2 ring-offset-2 ring-light-primary transition-transform hover:scale-110"></button>
+                      <button type="button" aria-label="Brushed Nickel finish" data-finish="Brushed Nickel" class="swatch-btn w-5 h-5 rounded-full bg-finish-brushed-nickel ring-1 ring-light-outline-variant transition-transform hover:scale-110"></button>
+                    </div>
+                    <button type="button" class="spec-toggle font-mono text-mono-sm text-light-primary hover:underline" data-design-text-token="mono-sm">View Specs</button>
+                  </div>
+                  <div class="spec-drawer hidden rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                    Panel: 32–48mm · Flush Cut: 160x30mm · MOQ: 8 pcs
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">32–48mm Panel</span>
+                <button type="button" data-add-quote data-product="Linear Sliding Door Lock S-115" data-sku="DH-S115" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                  <span data-design-text-token="label-lg">Add to Quote</span>
+                </button>
+              </footer>
+            </article>
+
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-search-state" hidden class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-lg text-light-on-surface-variant" aria-hidden="true">search_off</span>
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">No matching hardware found</h3>
+            <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Reset filters to view all DELTAHARDWARE locks and window stays.</p>
+            <button id="reset-filters-btn" type="button" class="mt-2 px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+              <span data-design-text-token="label-lg">Show All Hardware</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Signature Engineering Feature Section -->
+      <section id="features" class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div>
+              <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">ENGINEERED ADVANTAGE</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1 text-balance" data-design-text-token="headline-lg">
+                Precision Hardware Built for Heavy Daily Cycles
+              </h2>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+              Every mortise lock, friction window stay, and concealed hinge is CNC-machined and salt-spray tested before dispatch.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Left Feature Spotlight Visual -->
+            <div class="lg:col-span-5 bg-light-inverse-surface text-light-inverse-on-surface rounded-xl overflow-hidden flex flex-col justify-between">
+              <div class="aspect-[16/10] w-full overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdnpiLl3y0dGCedJlhd4H3yy_wsh7JLk2fJgT2RzdHSKumZbtZfrtk_nWjEdtTAI9dfQExEkSc6tPxmRuFqQBNBRT1GBlReCzNTAbFcIcKQ0bZr2zyVa_uQBxPEKGWf1qqjUUICfx7GuLK7D5ms1L-MGLn5-M_1hqa8YNf2wQQVs6bdosmpjAME-7w1y9gjhgP5JAf5QqkuXPXJ2Tr_SQnKTDjTSEDMVA9Pjy2ohLlSlgQTgzYSd3U" alt="DELTAHARDWARE matched PVD finishes on locks and window stays" class="w-full h-full object-cover transition-transform duration-surface-enter hover:scale-105" data-stitch-original-src="28e7932996a7333e===../../images/about_finishes.jpg">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 justify-between">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-light-inverse-primary" data-design-text-token="mono-sm">LAB VERIFIED · ASTM B117</span>
+                  <h3 class="font-headline text-headline-md text-light-inverse-on-surface text-balance" data-design-text-token="headline-md">
+                    500-Hour Coastal &amp; Monsoon Protection
+                  </h3>
+                  <p class="font-body text-body-md text-light-inverse-on-surface text-pretty" data-design-text-token="body-md">
+                    Vacuum-bonded PVD finishes and 304 stainless steel tracks prevent pitting, tarnish, and hinge sag across humid coastal projects.
+                  </p>
+                </div>
+                <div class="pt-gutter-sm flex items-center justify-between gap-gutter-sm border-t border-light-on-surface-variant">
+                  <span class="font-mono text-mono-sm text-light-inverse-on-surface" data-design-text-token="mono-sm">5-YR MECHANICAL WARRANTY</span>
+                  <a href="../deltahardware-about/AboutUs.html" class="inline-flex items-center gap-1 font-label text-label-lg text-light-inverse-primary hover:underline">
+                    <span>Finish Lab</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 2x2 Feature Grid -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+              <article class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift hover:-translate-y-1 hover:border-light-primary">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shield_lock</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">ANSI GRADE 1</span>
+                </div>
+                <div>
+                  <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Anti-Drill Steel Core</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-pretty" data-design-text-token="body-md">
+                    Hardened deadbolt throws and silent-latch mortise bodies engineered for main entry and commercial doors.
+                  </p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift hover:-translate-y-1 hover:border-light-primary">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="w-11 h-11 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">window</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">50,000 CYCLES</span>
+                </div>
+                <div>
+                  <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Wind-Lock Friction Stays</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-pretty" data-design-text-token="body-md">
+                    Brass-shoe 4-bar window stays hold heavy double-glazed casement sashes steady without slamming.
+                  </p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift hover:-translate-y-1 hover:border-light-primary">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="w-11 h-11 rounded-full bg-light-surface-container-highest text-light-on-surface flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">3-AXIS ±3MM</span>
+                </div>
+                <div>
+                  <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">3D Concealed Adjustment</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-pretty" data-design-text-token="body-md">
+                    Fine-tune door height, depth, and lateral gap after installation with a single hex key—zero visible barrels.
+                  </p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift hover:-translate-y-1 hover:border-light-primary">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">palette</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">UNIFIED PVD</span>
+                </div>
+                <div>
+                  <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Batch-Matched Finishes</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-pretty" data-design-text-token="body-md">
+                    Matte Black, Satin Brass, and Brushed Nickel calibrated identically across every lock, stay, and hinge.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engineering & Audience Standards -->
+      <section id="engineering" class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <div class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <div class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            </div>
+            <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Homeowners &amp; Designers</h3>
+            <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Matched PVD finish sets across locks, window stays, and hinges with 5-year mechanical coverage.
+            </p>
+          </div>
+
+          <div class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <div class="w-11 h-11 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">architecture</span>
+            </div>
+            <h3 class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Builders &amp; Architects</h3>
+            <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              CAD/DXF templates, master-key schedules, and ANSI Grade 1 compliance for multi-unit projects.
+            </p>
+          </div>
+
+          <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <div class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_shipping</span>
+            </div>
+            <h3 class="font-headline text-title-lg text-light-inverse-on-surface mt-1" data-design-text-token="title-lg">Dealers &amp; Wholesalers</h3>
+            <p class="text-body-md text-light-inverse-on-surface text-pretty" data-design-text-token="body-md">
+              Tiered wholesale slabs, showroom display boards, and 48-hour dispatch on carton quantities.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Project Installations & Testimonials -->
+      <section class="bg-light-surface-container-low border-y border-light-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div>
+              <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">PROVEN ON SITE</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1" data-design-text-token="headline-lg">
+                Trusted by Architects, Builders &amp; Dealers
+              </h2>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">4.9 / 5.0 ACROSS 350+ PARTNERS</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                &#34;We specified 140 sets of Vanguard Mortise Locks and Apex Window Stays for our Worli residential tower. Every PVD Matte Black piece matched identically.&#34;
+              </p>
+              <div class="pt-gutter-sm border-t border-light-outline-variant">
+                <p class="font-headline text-title-md text-light-on-surface">Rohan Kulkarni</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant">Principal Architect · Studio RK, Mumbai</p>
+              </div>
+            </article>
+
+            <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                &#34;Their 304 stainless friction stays hold heavy double-glazed casement windows steady even during monsoon gusts. Zero callbacks in three years.&#34;
+              </p>
+              <div class="pt-gutter-sm border-t border-light-outline-variant">
+                <p class="font-headline text-title-md text-light-on-surface">Harpreet Gill</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant">Director · Apex Facade Systems, Pune</p>
+              </div>
+            </article>
+
+            <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                &#34;48-hour carton dispatch and clean display boards make DELTAHARDWARE our fastest-moving architectural hardware line.&#34;
+              </p>
+              <div class="pt-gutter-sm border-t border-light-outline-variant">
+                <p class="font-headline text-title-md text-light-on-surface">Suresh Agarwal</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant">Proprietor · Agarwal Hardware Mart, Jaipur</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive FAQ Accordion -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">QUICK ANSWERS</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+              Frequently Asked Questions
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Everything homeowners, contractors, and hardware dealers ask before requesting a quote.
+            </p>
+          </div>
+
+          <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+            <details open class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none font-headline text-title-md text-light-on-surface">
+                <span>What is the minimum order quantity (MOQ) for quotes?</span>
+                <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-3 pt-3 border-t border-light-outline-variant">
+                Homeowners can request quotes starting from 1–2 sets. Contractor slab pricing starts at 10+ units, and wholesale dealer carton rates apply at 50+ units.
+              </p>
+            </details>
+
+            <details class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none font-headline text-title-md text-light-on-surface">
+                <span>Are DELTAHARDWARE window stays suitable for coastal cities?</span>
+                <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-3 pt-3 border-t border-light-outline-variant">
+                Yes. All Apex friction window stays use 304-grade stainless steel tracks and pass 500-hour ASTM B117 salt-spray testing against coastal corrosion.
+              </p>
+            </details>
+
+            <details class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none font-headline text-title-md text-light-on-surface">
+                <span>Do locks, window stays, and hinges match in the same PVD finish?</span>
+                <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-3 pt-3 border-t border-light-outline-variant">
+                Yes. Matte Black (MB-01), Satin Brass (SB-02), and Brushed Nickel (BN-03) are calibrated across our entire catalog so every opening matches.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Direct Quotation Desk -->
+      <section id="quote-desk" class="bg-light-surface-container border-t border-light-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
+          <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">DIRECT QUOTATION DESK</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+                Get Itemized Pricing in 4 Hours.
+              </h2>
+              <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Whether ordering for one home or a 200-window commercial site, submit your list for fast retail or dealer pricing.
+              </p>
+            </div>
+
+            <form id="inline-quote-form" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Name / Company</span>
+                <input required type="text" placeholder="e.g., Arjun Mehta / Mehta Builders" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Phone or Email</span>
+                <input required type="text" placeholder="+91 98XXX XXXXX or email" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Hardware Requirement &amp; Quantities</span>
+                <input type="text" placeholder="e.g., 30x Apex Window Stays, 10x Vanguard Mortise Locks (Matte Black)" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+                <span id="inline-form-status" class="font-label text-label-sm text-light-secondary hidden" role="status">
+                  Quote request received! Our desk will respond within 4 hours.
+                </span>
+                <button type="submit" class="ml-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+                  <span data-design-text-token="label-lg">Send Quote Request</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-inverse-surface text-light-inverse-on-surface py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRGMFbj7pTVr_IjUR9L8C4_DCDAs3j_daJWu4vIsRFjGCVF0JND9euRtMY8N4bSqZl-UKHN6ygMn5vI7HPdSWm1PpOYWvs52S6tTNoHZOb9pJyvL4PWF4UDvBxCAO_Y3MbRm8LS32ncUxZDg5fXWtHbGggcNL4oM32retmh9O86qiiZAfCNY-qNzOHZTHOhqB7lJ2y8OjkEN87dxwdVitvT3EJMYChRB26JtBdP8K3YzWy_HdSHQNb6w4f" alt="DELTAHARDWARE logo" class="w-8 h-8 object-contain rounded-sm" data-stitch-original-src="22254d349dba24ea===../../uploads/screenshot-2026-12-15-135017-c73871.png">
+          <span class="font-headline text-title-md" data-design-text-token="title-md">DELTAHARDWARE</span>
+        </div>
+        <p class="font-body text-body-md text-light-inverse-on-surface" data-design-text-token="body-md">
+          Architectural Locks, Window Stays &amp; Hinges · Retail &amp; B2B Supply
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Quote Tray Modal -->
+  <dialog id="quote-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="quote-modal-title" aria-describedby="quote-modal-desc" class="rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-0 max-w-lg w-[92vw] backdrop:bg-light-inverse-surface/60">
+    <header class="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-light-outline-variant">
+      <div>
+        <h2 id="quote-modal-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Your Quote Tray</h2>
+        <p id="quote-modal-desc" class="text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Review selected hardware items and send for pricing.</p>
+      </div>
+      <button id="close-quote-modal-btn" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="p-gutter-lg flex flex-col gap-gutter-md max-h-[60vh] overflow-y-auto">
+      <div id="quote-items-list" class="flex flex-col gap-gutter-sm"></div>
+      <form id="modal-quote-form" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Your Name / Firm</span>
+          <input required type="text" placeholder="Enter your name or company" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Email or WhatsApp Number</span>
+          <input required type="text" placeholder="orders@firm.in or +91 98XXX XXXXX" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface">
+        </label>
+        <p id="modal-form-success" class="hidden font-label text-label-lg text-light-secondary" role="status">
+          Quote request sent! Reference #DH-2026-904.
+        </p>
+      </form>
+    </div>
+    <footer class="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant">
+      <button id="cancel-quote-modal-btn" type="button" class="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg">
+        <span data-design-text-token="label-lg">Close</span>
+      </button>
+      <button type="submit" form="modal-quote-form" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+        <span data-design-text-token="label-lg">Send Quote Request</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="rounded-l-xl bg-light-surface-container-lowest text-light-on-surface border-l border-light-outline-variant p-0 max-w-xs w-full h-full ml-auto mr-0 backdrop:bg-light-inverse-surface/60">
+    <header class="flex items-center justify-between p-gutter-lg border-b border-light-outline-variant">
+      <h2 id="mobile-drawer-title" class="font-headline text-title-lg" data-design-text-token="title-lg">DELTAHARDWARE</h2>
+      <button id="close-drawer-btn" type="button" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <nav aria-label="Mobile" class="p-gutter-lg flex flex-col gap-gutter-md">
+      <a href="#collections" class="mobile-nav-link font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant" data-design-text-token="label-lg">Collections</a>
+      <a href="#catalogue" class="mobile-nav-link font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant" data-design-text-token="label-lg">Catalogue</a>
+      <a href="#engineering" class="mobile-nav-link font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant" data-design-text-token="label-lg">Standards</a>
+      <a href="#quote-desk" class="mobile-nav-link font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant" data-design-text-token="label-lg">Request Quote</a>
+    </nav>
+  </dialog>
+
+  <script data-stitch-original-script="028b57e54657987f===../../images/hero_mortise_lock.jpg|||16da98ba15555a84===../../images/prod_window_stay.jpg|||5d3048f1b1f34cfc===../../images/prod_smart_deadbolt.jpg">
+    (function () {
+      // Hero Spotlight Switcher
+      var spotlights = [
+        {
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDKtHj1hEiIen7QlKCf7iJjhMez53AUzPqR31zNmJv04JRrnS72f3A4c3gjsqvMe3ACZo491vtv6AVqQENtl4oj_-h7tBI11sHIFtzwyVq7M0v11PpiPzyk-Cn1tK3-14ySMcfDS8h6X4xvBZ9xDH5FG6D3ZgWMYfRDi9YI3UWDg6uASaqn9eqJJ79yPktDn-0rgaD3BFAE3Cg9BZWhP1aylpTL6b0StVx5upsG8vUoH8d2mhhu9jF87-Sc4Q',
+          sku: 'DH-M90 · SOLID FORGED BRASS',
+          title: 'Delta Sovereign Mortise Lock',
+          product: 'Delta Sovereign Mortise Lock',
+          code: 'DH-M90'
+        },
+        {
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrBCXrWjjmIQRkvnLCVfsQF_NwqSMa7AVSO787esG0ZP8emVgGWX45IN-hP59GH6WHpXMdfVqqxe4V-WpgUfmWNXsmpte2Q4s8gzicSuM6k4P7QixZANb5hprzs9aFpBSTpGvmqvqsfLPJNSdezUWAW1raS_cZotdRafj_ztx9Tnjb1nXtEhi-KszDFqn3QzPzxxVQYUgtG7xdmhZDy9cdyJAm8qd-DFqKoGJFoSLbPaKK-DBniyIUxMZxN2',
+          sku: 'DH-W180 · 304 GRADE STAINLESS',
+          title: 'Apex Friction Window Stay W-180',
+          product: 'Apex Window Stay W-180',
+          code: 'DH-W180'
+        },
+        {
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrCsDcaJf5wYf0ML1v9V1g19Vx14pUNWTYQ0xmF8wrFlIiOT4VPKbCm3_Faku13w83Z3mkaJRUDbG5uGi8jhOSPiASOPAkZ4W4I1p5sFs04bbfhpbHwOvcz7DKeenz7wkt2wimt5sUZO_yFwSMZpf1gORzg2DjXb4iLnBibReWItYNOgzB9UQxTyJjyB47w47FDmmz4nZMoCzFdW5XvFyi8y02cQ-pE2xCTcxe73QoIm8PH0acZOErZIDK9eC0Y',
+          sku: 'DH-D402 · ANSI GRADE 1 KEYPAD',
+          title: 'Delta Pro Smart Deadbolt D-402',
+          product: 'Delta Pro Deadbolt D-402',
+          code: 'DH-D402'
+        }
+      ];
+
+      var heroImg = document.getElementById('hero-stage-img');
+      var heroSku = document.getElementById('hero-stage-sku');
+      var heroTitle = document.getElementById('hero-stage-title');
+      var heroQuoteBtn = document.getElementById('hero-stage-quote-btn');
+      var heroCounter = document.getElementById('hero-carousel-counter');
+      var heroCarousel = document.getElementById('hero-carousel');
+      var heroTabs = document.querySelectorAll('.hero-tab');
+      var heroDots = document.querySelectorAll('.hero-dot');
+      var currentHeroIdx = 0;
+      var heroTimer = null;
+
+      function setHeroSlide(idx) {
+        var total = spotlights.length;
+        currentHeroIdx = ((idx % total) + total) % total;
+        var data = spotlights[currentHeroIdx];
+        if (!data) return;
+
+        heroTabs.forEach(function (t, i) {
+          var active = i === currentHeroIdx;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.classList.toggle('bg-light-surface-container-lowest', active);
+          t.classList.toggle('text-light-on-surface', active);
+          t.classList.toggle('bg-light-on-surface-variant', !active);
+          t.classList.toggle('text-light-inverse-on-surface', !active);
+        });
+
+        heroDots.forEach(function (d, i) {
+          var active = i === currentHeroIdx;
+          d.setAttribute('aria-current', active ? 'true' : 'false');
+          d.classList.toggle('w-6', active);
+          d.classList.toggle('bg-light-primary', active);
+          d.classList.toggle('w-2', !active);
+          d.classList.toggle('bg-light-surface-container-lowest/75', !active);
+        });
+
+        if (heroCounter) {
+          heroCounter.textContent = '0' + (currentHeroIdx + 1) + ' / 0' + total;
+        }
+
+        heroImg.classList.remove('anim-crossfade');
+        void heroImg.offsetWidth;
+        heroImg.src = data.img;
+        heroImg.alt = data.title;
+        heroImg.classList.add('anim-crossfade');
+
+        heroSku.textContent = data.sku;
+        heroTitle.textContent = data.title;
+        heroQuoteBtn.setAttribute('data-quick-add', data.product);
+        heroQuoteBtn.setAttribute('data-quick-sku', data.code);
+      }
+
+      function startHeroAutoPlay() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        stopHeroAutoPlay();
+        heroTimer = setInterval(function () {
+          setHeroSlide(currentHeroIdx + 1);
+        }, 4500);
+      }
+
+      function stopHeroAutoPlay() {
+        if (heroTimer) {
+          clearInterval(heroTimer);
+          heroTimer = null;
+        }
+      }
+
+      heroTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          setHeroSlide(parseInt(tab.getAttribute('data-hero-idx'), 10));
+          startHeroAutoPlay();
+        });
+      });
+
+      heroDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          setHeroSlide(parseInt(dot.getAttribute('data-hero-dot'), 10));
+          startHeroAutoPlay();
+        });
+      });
+
+      var prevBtn = document.getElementById('hero-prev-btn');
+      var nextBtn = document.getElementById('hero-next-btn');
+      if (prevBtn) prevBtn.addEventListener('click', function () { setHeroSlide(currentHeroIdx - 1); startHeroAutoPlay(); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { setHeroSlide(currentHeroIdx + 1); startHeroAutoPlay(); });
+
+      if (heroCarousel) {
+        heroCarousel.addEventListener('mouseenter', stopHeroAutoPlay);
+        heroCarousel.addEventListener('mouseleave', startHeroAutoPlay);
+      }
+      startHeroAutoPlay();
+
+      // Quote Tray State
+      var quoteItems = [
+        { name: 'Delta Sovereign Mortise Lock', sku: 'DH-M90', finish: 'Matte Black', qty: 2 },
+        { name: 'Apex Window Stay W-180', sku: 'DH-W180', finish: 'Brushed Nickel', qty: 8 }
+      ];
+
+      var quoteCountBadge = document.getElementById('quote-count-badge');
+      var quoteModal = document.getElementById('quote-modal');
+      var quoteItemsList = document.getElementById('quote-items-list');
+
+      function renderQuoteTray() {
+        quoteCountBadge.textContent = String(quoteItems.length);
+        if (!quoteItems.length) {
+          quoteItemsList.innerHTML = '<p class="text-body-md text-light-on-surface-variant">Your quote tray is empty. Add locks or window stays from the catalogue.</p>';
+          return;
+        }
+        quoteItemsList.innerHTML = quoteItems.map(function (item, idx) {
+          return (
+            '<div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">' +
+              '<div>' +
+                '<p class="font-label text-label-lg text-light-on-surface">' + item.name + '</p>' +
+                '<p class="font-mono text-mono-sm text-light-on-surface-variant">' + item.sku + ' · ' + item.finish + ' · Qty: ' + item.qty + '</p>' +
+              '</div>' +
+              '<button type="button" data-remove-idx="' + idx + '" aria-label="Remove ' + item.name + '" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container-high text-light-on-surface">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>' +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+      renderQuoteTray();
+
+      // Finish Swatcher & Spec Drawer per card
+      document.querySelectorAll('.product-card').forEach(function (card) {
+        var finishPill = card.querySelector('.finish-pill');
+        var swatches = card.querySelectorAll('.swatch-btn');
+        swatches.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            swatches.forEach(function (s) {
+              s.classList.remove('ring-2', 'ring-offset-2', 'ring-light-primary');
+              s.classList.add('ring-1', 'ring-light-outline-variant');
+            });
+            btn.classList.remove('ring-1', 'ring-light-outline-variant');
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-light-primary');
+            if (finishPill) finishPill.textContent = btn.getAttribute('data-finish');
+          });
+        });
+
+        var specBtn = card.querySelector('.spec-toggle');
+        var specDrawer = card.querySelector('.spec-drawer');
+        if (specBtn && specDrawer) {
+          specBtn.addEventListener('click', function () {
+            var isHidden = specDrawer.classList.toggle('hidden');
+            specBtn.textContent = isHidden ? 'View Specs' : 'Hide Specs';
+          });
+        }
+      });
+
+      // Add to Quote
+      document.querySelectorAll('[data-add-quote], [data-quick-add]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('.product-card');
+          var finishPill = card ? card.querySelector('.finish-pill') : null;
+          var name = btn.getAttribute('data-product') || btn.getAttribute('data-quick-add');
+          var sku = btn.getAttribute('data-sku') || btn.getAttribute('data-quick-sku');
+          var finish = finishPill ? finishPill.textContent : 'Matte Black';
+
+          var existing = quoteItems.find(function (i) { return i.sku === sku && i.finish === finish; });
+          if (existing) existing.qty += 1;
+          else quoteItems.push({ name: name, sku: sku, finish: finish, qty: 1 });
+          renderQuoteTray();
+
+          var labelSpan = btn.querySelector('span[data-design-text-token]');
+          if (labelSpan) {
+            var prev = labelSpan.textContent;
+            labelSpan.textContent = 'Added';
+            setTimeout(function () { labelSpan.textContent = prev; }, 900);
+          }
+        });
+      });
+
+      quoteItemsList.addEventListener('click', function (e) {
+        var removeBtn = e.target.closest('[data-remove-idx]');
+        if (!removeBtn) return;
+        quoteItems.splice(parseInt(removeBtn.getAttribute('data-remove-idx'), 10), 1);
+        renderQuoteTray();
+      });
+
+      // Filtering & Bento Jump
+      var activeCategory = 'all';
+      var searchInput = document.getElementById('catalogue-search');
+      var filterChips = document.querySelectorAll('.filter-chip');
+      var cards = document.querySelectorAll('.product-card');
+      var visibleCountLabel = document.getElementById('visible-count-label');
+      var emptyState = document.getElementById('empty-search-state');
+
+      function applyFilters() {
+        var query = (searchInput.value || '').trim().toLowerCase();
+        var shown = 0;
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category');
+          var name = (card.getAttribute('data-name') || '').toLowerCase();
+          if ((activeCategory === 'all' || cat === activeCategory) && (!query || name.indexOf(query) !== -1)) {
+            card.classList.remove('hidden');
+            shown += 1;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+        visibleCountLabel.textContent = 'SHOWING ' + shown + ' OF ' + cards.length + ' MODELS';
+        emptyState.hidden = shown > 0;
+      }
+
+      function selectCategory(cat) {
+        activeCategory = cat;
+        filterChips.forEach(function (c) {
+          var active = c.getAttribute('data-filter') === cat;
+          c.setAttribute('aria-pressed', active ? 'true' : 'false');
+          c.classList.toggle('bg-light-primary', active);
+          c.classList.toggle('text-light-on-primary', active);
+          c.classList.toggle('bg-light-surface-container-lowest', !active);
+          c.classList.toggle('text-light-on-surface', !active);
+          c.classList.toggle('border', !active);
+          c.classList.toggle('border-light-outline-variant', !active);
+        });
+        applyFilters();
+      }
+
+      filterChips.forEach(function (chip) {
+        chip.addEventListener('click', function () { selectCategory(chip.getAttribute('data-filter')); });
+      });
+
+      document.querySelectorAll('[data-jump-filter]').forEach(function (link) {
+        link.addEventListener('click', function () { selectCategory(link.getAttribute('data-jump-filter')); });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      document.getElementById('reset-filters-btn').addEventListener('click', function () {
+        searchInput.value = '';
+        selectCategory('all');
+      });
+
+      // Modals & Drawer
+      document.getElementById('open-quote-modal-btn').addEventListener('click', function () { quoteModal.showModal(); });
+      document.getElementById('close-quote-modal-btn').addEventListener('click', function () { quoteModal.close(); });
+      document.getElementById('cancel-quote-modal-btn').addEventListener('click', function () { quoteModal.close(); });
+
+      var mobileDrawer = document.getElementById('mobile-drawer');
+      document.getElementById('mobile-menu-btn').addEventListener('click', function () { mobileDrawer.showModal(); });
+      document.getElementById('close-drawer-btn').addEventListener('click', function () { mobileDrawer.close(); });
+      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () { mobileDrawer.close(); });
+      });
+
+      document.getElementById('inline-quote-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('inline-form-status').classList.remove('hidden');
+      });
+      document.getElementById('modal-quote-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('modal-form-success').classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

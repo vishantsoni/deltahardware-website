@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — DELTAHARDWARE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f77a78f003103da4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C41E12',
+        'finish-matte-black': '#1E1D1C',
+        'finish-satin-brass': '#C59B43',
+        'finish-brushed-nickel': '#9EA3A6',
+        'light-primary': '#C41E12',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9E160C',
+        'light-on-primary-container': '#FFDAD6',
+        'light-secondary': '#356663',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B6EAE5',
+        'light-on-secondary-container': '#396B68',
+        'light-tertiary': '#00565D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#007079',
+        'light-on-tertiary-container': '#9DF0FA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F7',
+        'light-on-background': '#161616',
+        'light-surface': '#FAF8F7',
+        'light-surface-dim': '#E8E3E1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F1EF',
+        'light-surface-container': '#EFEAE7',
+        'light-surface-container-high': '#E9E3DF',
+        'light-surface-container-highest': '#E3DCD8',
+        'light-on-surface': '#161616',
+        'light-surface-variant': '#EFE6E4',
+        'light-on-surface-variant': '#524846',
+        'light-outline': '#827673',
+        'light-outline-variant': '#D9CFCB',
+        'light-inverse-surface': '#161616',
+        'light-inverse-on-surface': '#FAF8F7',
+        'light-inverse-primary': '#FF897D',
+        'dark-primary': '#FFB59E',
+        'dark-on-primary': '#5E1700',
+        'dark-primary-container': '#A44A2D',
+        'dark-on-primary-container': '#FFDBD1',
+        'dark-secondary': '#9DD0CC',
+        'dark-on-secondary': '#003735',
+        'dark-secondary-container': '#1D514E',
+        'dark-on-secondary-container': '#8FC2BE',
+        'dark-tertiary': '#81D3DD',
+        'dark-on-tertiary': '#00363B',
+        'dark-tertiary-container': '#007079',
+        'dark-on-tertiary-container': '#9DF0FA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1A110F',
+        'dark-on-background': '#F1DFDA',
+        'dark-surface': '#1A110F',
+        'dark-surface-dim': '#1A110F',
+        'dark-surface-bright': '#423734',
+        'dark-surface-container-lowest': '#140C0A',
+        'dark-surface-container-low': '#231917',
+        'dark-surface-container': '#271D1B',
+        'dark-surface-container-high': '#322825',
+        'dark-surface-container-highest': '#3D322F',
+        'dark-on-surface': '#F1DFDA',
+        'dark-surface-variant': '#56423D',
+        'dark-on-surface-variant': '#DCC1B9',
+        'dark-outline': '#A48B85',
+        'dark-outline-variant': '#56423D',
+        'dark-inverse-surface': '#F1DFDA',
+        'dark-inverse-on-surface': '#392E2B',
+        'dark-inverse-primary': '#9B4427',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'surface-enter': '380ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Persistent Admin Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-light-inverse-surface text-light-inverse-on-surface p-gutter-lg justify-between min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../deltahardware-v2/DeltaHardwareV2.html" class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRGMFbj7pTVr_IjUR9L8C4_DCDAs3j_daJWu4vIsRFjGCVF0JND9euRtMY8N4bSqZl-UKHN6ygMn5vI7HPdSWm1PpOYWvs52S6tTNoHZOb9pJyvL4PWF4UDvBxCAO_Y3MbRm8LS32ncUxZDg5fXWtHbGggcNL4oM32retmh9O86qiiZAfCNY-qNzOHZTHOhqB7lJ2y8OjkEN87dxwdVitvT3EJMYChRB26JtBdP8K3YzWy_HdSHQNb6w4f" alt="DELTAHARDWARE logo" class="w-9 h-9 object-contain rounded-sm" data-stitch-original-src="22254d349dba24ea===../../uploads/screenshot-2026-12-15-135017-c73871.png">
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-inverse-on-surface" data-design-text-token="title-md">DELTAHARDWARE</span>
+            <span class="font-mono text-mono-sm text-light-inverse-primary" data-design-text-token="mono-sm">ADMIN CONSOLE</span>
+          </div>
+        </a>
+
+        <nav aria-label="Admin navigation" class="flex flex-col gap-gutter-xs">
+          <button type="button" data-nav-view="all" aria-pressed="true" class="admin-nav-btn flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg text-left transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </button>
+          <button type="button" data-nav-view="products" aria-pressed="false" class="admin-nav-btn flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-inverse-on-surface hover:bg-light-on-surface-variant font-label text-label-lg text-left transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg">Products</span>
+          </button>
+          <button type="button" data-nav-view="quotes" aria-pressed="false" class="admin-nav-btn flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-inverse-on-surface hover:bg-light-on-surface-variant font-label text-label-lg text-left transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">request_quote</span>
+            <span data-design-text-token="label-lg">Quote Requests</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-light-on-surface-variant flex flex-col gap-gutter-sm">
+        <a href="../deltahardware-v2/DeltaHardwareV2.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-inverse-on-surface hover:text-light-inverse-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+          <span>View Live Website</span>
+        </a>
+        <span class="font-mono text-mono-sm text-light-inverse-on-surface opacity-75">v2.4 · Retail &amp; B2B</span>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant px-gutter-md md:px-gutter-xl h-16 md:h-20 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="mobile-admin-menu-btn" type="button" aria-label="Open admin menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 class="font-headline text-title-lg md:text-headline-md text-light-on-surface" data-design-text-token="headline-md">Operations &amp; Catalogue</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="open-add-product-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Add Product</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-xl max-w-7xl w-full mx-auto">
+
+        <!-- KPI Summary Row -->
+        <section id="kpi-section" aria-label="Key metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">OPEN QUOTES</span>
+            <span id="kpi-open-quotes" class="font-headline text-headline-lg text-light-primary tabular-nums" data-design-text-token="headline-lg">14</span>
+            <span class="font-body text-body-md text-light-secondary" data-design-text-token="body-md">4 B2B · 10 Retail</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">ACTIVE SKUS</span>
+            <span id="kpi-total-skus" class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">6</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Locks, Stays &amp; Hinges</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">PENDING DISPATCH</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">6</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">48h SLA on track</span>
+          </div>
+
+          <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-inverse-primary" data-design-text-token="mono-sm">MONTHLY VOLUME</span>
+            <span class="font-headline text-headline-lg text-light-inverse-on-surface tabular-nums" data-design-text-token="headline-lg">3,480</span>
+            <span class="font-body text-body-md text-light-inverse-on-surface" data-design-text-token="body-md">Units quoted this month</span>
+          </div>
+        </section>
+
+        <!-- Product Management Section -->
+        <section id="products-section" class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Product Catalogue</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Toggle stock availability or add new hardware SKUs.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="relative flex items-center">
+                <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                <input id="admin-product-search" type="search" placeholder="Filter SKU or name..." class="rounded-full bg-light-surface-container-low border border-light-outline-variant pl-10 pr-gutter-md py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                  <th class="py-3 px-gutter-lg font-medium">Product &amp; SKU</th>
+                  <th class="py-3 px-gutter-md font-medium">Category</th>
+                  <th class="py-3 px-gutter-md font-medium">Finishes</th>
+                  <th class="py-3 px-gutter-md font-medium">Status</th>
+                  <th class="py-3 px-gutter-lg font-medium text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-tbody" class="divide-y divide-light-outline-variant text-body-md">
+                <tr class="admin-product-row hover:bg-light-surface-container-low/50" data-search="DH-D402 Delta Pro Deadbolt D-402">
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCsDcaJf5wYf0ML1v9V1g19Vx14pUNWTYQ0xmF8wrFlIiOT4VPKbCm3_Faku13w83Z3mkaJRUDbG5uGi8jhOSPiASOPAkZ4W4I1p5sFs04bbfhpbHwOvcz7DKeenz7wkt2wimt5sUZO_yFwSMZpf1gORzg2DjXb4iLnBibReWItYNOgzB9UQxTyJjyB47w47FDmmz4nZMoCzFdW5XvFyi8y02cQ-pE2xCTcxe73QoIm8PH0acZOErZIDK9eC0Y" alt="Delta Pro Deadbolt" class="w-10 h-10 rounded-md object-cover shrink-0 border border-light-outline-variant" data-stitch-original-src="5d3048f1b1f34cfc===../../images/prod_smart_deadbolt.jpg">
+                      <div>
+                        <p class="font-label text-label-lg text-light-on-surface">Delta Pro Deadbolt D-402</p>
+                        <p class="font-mono text-mono-sm text-light-on-surface-variant">DH-D402</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md text-light-on-surface-variant">Door Locks</td>
+                  <td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface">BN · MB · SB</td>
+                  <td class="py-3.5 px-gutter-md">
+                    <span class="stock-pill inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">In Stock</span>
+                  </td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <button type="button" class="toggle-stock-btn px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container">Toggle Stock</button>
+                  </td>
+                </tr>
+
+                <tr class="admin-product-row hover:bg-light-surface-container-low/50" data-search="DH-W180 Apex Window Stay W-180">
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBCXrWjjmIQRkvnLCVfsQF_NwqSMa7AVSO787esG0ZP8emVgGWX45IN-hP59GH6WHpXMdfVqqxe4V-WpgUfmWNXsmpte2Q4s8gzicSuM6k4P7QixZANb5hprzs9aFpBSTpGvmqvqsfLPJNSdezUWAW1raS_cZotdRafj_ztx9Tnjb1nXtEhi-KszDFqn3QzPzxxVQYUgtG7xdmhZDy9cdyJAm8qd-DFqKoGJFoSLbPaKK-DBniyIUxMZxN2" alt="Apex Window Stay" class="w-10 h-10 rounded-md object-cover shrink-0 border border-light-outline-variant" data-stitch-original-src="16da98ba15555a84===../../images/prod_window_stay.jpg">
+                      <div>
+                        <p class="font-label text-label-lg text-light-on-surface">Apex Window Stay W-180</p>
+                        <p class="font-mono text-mono-sm text-light-on-surface-variant">DH-W180</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md text-light-on-surface-variant">Window Stays</td>
+                  <td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface">BN · MB</td>
+                  <td class="py-3.5 px-gutter-md">
+                    <span class="stock-pill inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">In Stock</span>
+                  </td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <button type="button" class="toggle-stock-btn px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container">Toggle Stock</button>
+                  </td>
+                </tr>
+
+                <tr class="admin-product-row hover:bg-light-surface-container-low/50" data-search="DH-L210 Vanguard Mortise Handle L-210">
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSDC0j-8WiN0m5_m2GZOGeSAaylmkwXk2xSoYlH6ERAlkNIBCBRxpcaCpfDq8v8OG1IlwbHbet_DjITcVpKLNgpkwi_GTj02lZWmUoCJYp1-pYCMifX89DI6zewrgiYXKCkdyNVxN9orCqvIfykg6PBABxLde7CwpFqTI4oLqcrAC45LPNhLG1ovh7w5CmBVU3mV7FgBD3vKecYFQHzn7j_D55JZ2pqbtSHyzoGDeS0-8-5CovJpfcSArdil69" alt="Vanguard Mortise Handle" class="w-10 h-10 rounded-md object-cover shrink-0 border border-light-outline-variant" data-stitch-original-src="adaa1853dbe1d98d===../../images/prod_mortise_handle.jpg">
+                      <div>
+                        <p class="font-label text-label-lg text-light-on-surface">Vanguard Mortise Handle L-210</p>
+                        <p class="font-mono text-mono-sm text-light-on-surface-variant">DH-L210</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md text-light-on-surface-variant">Door Locks</td>
+                  <td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface">MB · SB · BN</td>
+                  <td class="py-3.5 px-gutter-md">
+                    <span class="stock-pill inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">In Stock</span>
+                  </td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <button type="button" class="toggle-stock-btn px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container">Toggle Stock</button>
+                  </td>
+                </tr>
+
+                <tr class="admin-product-row hover:bg-light-surface-container-low/50" data-search="DH-H80 Axis 3D Concealed Hinge H-80">
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOuJFWBYrJoebOuLgTC6o5KPR78OVmxPEDOUC9XpUVt4dZZwY8a_WlBROg-wBfz5_MXmHCajP-mrY2NtMQJKvJtIrfrgZDg3jEd8EO8Y3_ThGmpRkwgQMkZT3QPkZI2mIUioQmoyP9gpWsoiT9pFo7bLftCyGFUDNzYTAup_QhIlGJGDuc7VL2AmPHp_-zJ2M1FAC7iUDc7IP_Yoa5PEHQZ_ucpJlgqbF6p-2lg7qtcB62L-wS9Cv4RQ3YoPsiyg" alt="Axis 3D Concealed Hinge" class="w-10 h-10 rounded-md object-cover shrink-0 border border-light-outline-variant" data-stitch-original-src="122a367a574063af===../../images/prod_concealed_hinge.jpg">
+                      <div>
+                        <p class="font-label text-label-lg text-light-on-surface">Axis 3D Concealed Hinge H-80</p>
+                        <p class="font-mono text-mono-sm text-light-on-surface-variant">DH-H80</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md text-light-on-surface-variant">Hinges &amp; Latches</td>
+                  <td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface">SB · MB · BN</td>
+                  <td class="py-3.5 px-gutter-md">
+                    <span class="stock-pill inline-flex px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm">Low Stock</span>
+                  </td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <button type="button" class="toggle-stock-btn px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container">Toggle Stock</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Quote Requests Management Section -->
+        <section id="quotes-section" class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Incoming Quote Requests</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Review homeowner, contractor, and dealer inquiries and update status.</p>
+            </div>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <button type="button" data-qfilter="all" class="q-filter-btn px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">All</button>
+              <button type="button" data-qfilter="Pending" class="q-filter-btn px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">Pending</button>
+              <button type="button" data-qfilter="Quoted" class="q-filter-btn px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">Quoted</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+                  <th class="py-3 px-gutter-lg font-medium">Ref &amp; Customer</th>
+                  <th class="py-3 px-gutter-md font-medium">Requested Hardware</th>
+                  <th class="py-3 px-gutter-md font-medium">Tier</th>
+                  <th class="py-3 px-gutter-md font-medium">Status</th>
+                  <th class="py-3 px-gutter-lg font-medium text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant text-body-md">
+                <tr class="quote-row" data-status="Pending">
+                  <td class="py-3.5 px-gutter-lg">
+                    <p class="font-label text-label-lg text-light-on-surface">Mehta Builders</p>
+                    <p class="font-mono text-mono-sm text-light-on-surface-variant">#DH-904 · +91 98201 44120</p>
+                  </td>
+                  <td class="py-3.5 px-gutter-md text-light-on-surface">120x Apex Window Stay W-180 (BN)</td>
+                  <td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-secondary">B2B Dealer</td>
+                  <td class="py-3.5 px-gutter-md">
+                    <span class="quote-status-pill inline-flex px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm">Pending</span>
+                  </td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <button type="button" class="advance-quote-btn px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container">Send Quote</button>
+                  </td>
+                </tr>
+
+                <tr class="quote-row" data-status="Pending">
+                  <td class="py-3.5 px-gutter-lg">
+                    <p class="font-label text-label-lg text-light-on-surface">Verma Interiors</p>
+                    <p class="font-mono text-mono-sm text-light-on-surface-variant">#DH-903 · rohan@vermainteriors.in</p>
+                  </td>
+                  <td class="py-3.5 px-gutter-md text-light-on-surface">18x Vanguard Mortise Handle L-210 (MB)</td>
+                  <td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant">Contractor</td>
+                  <td class="py-3.5 px-gutter-md">
+                    <span class="quote-status-pill inline-flex px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm">Pending</span>
+                  </td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <button type="button" class="advance-quote-btn px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container">Send Quote</button>
+                  </td>
+                </tr>
+
+                <tr class="quote-row" data-status="Quoted">
+                  <td class="py-3.5 px-gutter-lg">
+                    <p class="font-label text-label-lg text-light-on-surface">Ananya Deshmukh</p>
+                    <p class="font-mono text-mono-sm text-light-on-surface-variant">#DH-901 · +91 98902 11840</p>
+                  </td>
+                  <td class="py-3.5 px-gutter-md text-light-on-surface">2x Delta Pro Deadbolt D-402 (SB)</td>
+                  <td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant">Retail</td>
+                  <td class="py-3.5 px-gutter-md">
+                    <span class="quote-status-pill inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">Quoted</span>
+                  </td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <button type="button" class="advance-quote-btn px-gutter-md py-1.5 rounded-full border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container">Mark Dispatched</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Product Modal -->
+  <dialog id="add-product-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="add-product-title" class="rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-0 max-w-md w-[92vw] backdrop:bg-light-inverse-surface/60">
+    <header class="flex items-center justify-between p-gutter-lg border-b border-light-outline-variant">
+      <h2 id="add-product-title" class="font-headline text-title-lg text-light-on-surface">Add New Hardware SKU</h2>
+      <button id="close-add-product-btn" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <form id="add-product-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface">Product Name</span>
+        <input id="new-prod-name" required type="text" placeholder="e.g., Titan Tower Bolt T-120" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface">SKU Code</span>
+        <input id="new-prod-sku" required type="text" placeholder="e.g., DH-T120" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface">Category</span>
+        <select id="new-prod-cat" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface">
+          <option value="Door Locks">Door Locks</option>
+          <option value="Window Stays">Window Stays</option>
+          <option value="Hinges &amp; Latches">Hinges &amp; Latches</option>
+        </select>
+      </label>
+      <div class="flex justify-end gap-gutter-sm pt-gutter-sm">
+        <button id="cancel-add-product-btn" type="button" class="px-gutter-lg py-2 rounded-full border border-light-outline-variant font-label text-label-lg">Cancel</button>
+        <button type="submit" class="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Save SKU</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Mobile Admin Drawer -->
+  <dialog id="mobile-admin-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-admin-title" class="rounded-l-xl bg-light-inverse-surface text-light-inverse-on-surface p-0 max-w-xs w-full h-full ml-auto mr-0 backdrop:bg-light-inverse-surface/60">
+    <header class="flex items-center justify-between p-gutter-lg border-b border-light-on-surface-variant">
+      <h2 id="mobile-admin-title" class="font-headline text-title-lg">DELTA ADMIN</h2>
+      <button id="close-admin-drawer-btn" type="button" aria-label="Close menu" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-on-surface-variant text-light-inverse-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <nav class="p-gutter-lg flex flex-col gap-gutter-sm">
+      <a href="#kpi-section" class="admin-mobile-link py-2 font-label text-label-lg border-b border-light-on-surface-variant">Overview</a>
+      <a href="#products-section" class="admin-mobile-link py-2 font-label text-label-lg border-b border-light-on-surface-variant">Products</a>
+      <a href="#quotes-section" class="admin-mobile-link py-2 font-label text-label-lg border-b border-light-on-surface-variant">Quote Requests</a>
+      <a href="../deltahardware-v2/DeltaHardwareV2.html" class="py-2 font-label text-label-lg text-light-inverse-primary">View Live Website</a>
+    </nav>
+  </dialog>
+
+  <script>
+    (function () {
+      // Sidebar View Switcher
+      var navBtns = document.querySelectorAll('.admin-nav-btn');
+      var productsSec = document.getElementById('products-section');
+      var quotesSec = document.getElementById('quotes-section');
+      var kpiSec = document.getElementById('kpi-section');
+
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var view = btn.getAttribute('data-nav-view');
+          navBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.classList.toggle('bg-light-primary', active);
+            b.classList.toggle('text-light-on-primary', active);
+            b.classList.toggle('text-light-inverse-on-surface', !active);
+          });
+          kpiSec.hidden = view !== 'all';
+          productsSec.hidden = view === 'quotes';
+          quotesSec.hidden = view === 'products';
+        });
+      });
+
+      // Product Search
+      var prodSearch = document.getElementById('admin-product-search');
+      prodSearch.addEventListener('input', function () {
+        var q = (prodSearch.value || '').trim().toLowerCase();
+        document.querySelectorAll('.admin-product-row').forEach(function (row) {
+          var txt = (row.getAttribute('data-search') || '').toLowerCase();
+          row.classList.toggle('hidden', q && txt.indexOf(q) === -1);
+        });
+      });
+
+      // Toggle Stock
+      document.getElementById('admin-products-tbody').addEventListener('click', function (e) {
+        var btn = e.target.closest('.toggle-stock-btn');
+        if (!btn) return;
+        var row = btn.closest('tr');
+        var pill = row.querySelector('.stock-pill');
+        var isIn = pill.textContent.trim() === 'In Stock';
+        pill.textContent = isIn ? 'Low Stock' : 'In Stock';
+        pill.className = isIn
+          ? 'stock-pill inline-flex px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm'
+          : 'stock-pill inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm';
+      });
+
+      // Advance Quote Status
+      document.querySelectorAll('.advance-quote-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('tr');
+          var pill = row.querySelector('.quote-status-pill');
+          if (pill.textContent.trim() === 'Pending') {
+            pill.textContent = 'Quoted';
+            pill.className = 'quote-status-pill inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm';
+            row.setAttribute('data-status', 'Quoted');
+            btn.textContent = 'Mark Dispatched';
+            btn.className = 'advance-quote-btn px-gutter-md py-1.5 rounded-full border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container';
+          } else {
+            pill.textContent = 'Dispatched';
+            pill.className = 'quote-status-pill inline-flex px-2.5 py-1 rounded-full bg-light-surface-container-high text-light-on-surface font-mono text-mono-sm';
+            row.setAttribute('data-status', 'Dispatched');
+            btn.textContent = 'Completed';
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+          }
+        });
+      });
+
+      // Quote Filter
+      var qBtns = document.querySelectorAll('.q-filter-btn');
+      qBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var filter = btn.getAttribute('data-qfilter');
+          qBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('bg-light-primary', active);
+            b.classList.toggle('text-light-on-primary', active);
+            b.classList.toggle('bg-light-surface-container-low', !active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-light-outline-variant', !active);
+            b.classList.toggle('text-light-on-surface', !active);
+          });
+          document.querySelectorAll('.quote-row').forEach(function (row) {
+            row.classList.toggle('hidden', filter !== 'all' && row.getAttribute('data-status') !== filter);
+          });
+        });
+      });
+
+      // Add Product Modal
+      var addModal = document.getElementById('add-product-modal');
+      document.getElementById('open-add-product-btn').addEventListener('click', function () { addModal.showModal(); });
+      document.getElementById('close-add-product-btn').addEventListener('click', function () { addModal.close(); });
+      document.getElementById('cancel-add-product-btn').addEventListener('click', function () { addModal.close(); });
+
+      document.getElementById('add-product-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('new-prod-name').value;
+        var sku = document.getElementById('new-prod-sku').value;
+        var cat = document.getElementById('new-prod-cat').value;
+        var tbody = document.getElementById('admin-products-tbody');
+        var tr = document.createElement('tr');
+        tr.className = 'admin-product-row hover:bg-light-surface-container-low/50';
+        tr.setAttribute('data-search', sku + ' ' + name);
+        tr.innerHTML =
+          '<td class="py-3.5 px-gutter-lg"><div><p class="font-label text-label-lg text-light-on-surface">' + name + '</p><p class="font-mono text-mono-sm text-light-on-surface-variant">' + sku + '</p></div></td>' +
+          '<td class="py-3.5 px-gutter-md text-light-on-surface-variant">' + cat + '</td>' +
+          '<td class="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface">MB · SB · BN</td>' +
+          '<td class="py-3.5 px-gutter-md"><span class="stock-pill inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">In Stock</span></td>' +
+          '<td class="py-3.5 px-gutter-lg text-right"><button type="button" class="toggle-stock-btn px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container">Toggle Stock</button></td>';
+        tbody.prepend(tr);
+        var kpiSku = document.getElementById('kpi-total-skus');
+        kpiSku.textContent = String(parseInt(kpiSku.textContent, 10) + 1);
+        addModal.close();
+        e.target.reset();
+      });
+
+      // Mobile Admin Drawer
+      var drawer = document.getElementById('mobile-admin-drawer');
+      document.getElementById('mobile-admin-menu-btn').addEventListener('click', function () { drawer.showModal(); });
+      document.getElementById('close-admin-drawer-btn').addEventListener('click', function () { drawer.close(); });
+      document.querySelectorAll('.admin-mobile-link').forEach(function (a) {
+        a.addEventListener('click', function () { drawer.close(); });
+      });
+    })();
+  </script>
+
+
+</body></html>
