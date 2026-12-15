@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/admin-auth';
-import { listDealers, listProducts, listQuotes } from '@/lib/db-store';
+import {
+  listCategories,
+  listDealers,
+  listProducts,
+  listQuotes,
+} from '@/lib/db-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +16,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const [products, quotes, dealers] = await Promise.all([
+    const [categories, products, quotes, dealers] = await Promise.all([
+      listCategories(),
       listProducts(),
       listQuotes(),
       listDealers(),
@@ -19,6 +25,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       admin: { email: admin.sub, name: admin.name },
+      categories,
       products,
       quotes,
       dealers,

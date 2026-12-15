@@ -122,6 +122,12 @@ export function StorefrontShell({
               Catalogue
             </Link>
             <Link
+              href="/#exports"
+              className="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap shrink-0 transition-colors duration-150"
+            >
+              Global Exports
+            </Link>
+            <Link
               href="/about"
               className={`font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
                 activePage === 'about'
@@ -175,39 +181,54 @@ export function StorefrontShell({
       </main>
 
       {/* Shared Footer */}
-      <footer className="bg-light-inverse-surface text-light-inverse-on-surface py-gutter-xl">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-sm">
-            <div className="relative w-8 h-8 rounded-sm overflow-hidden shrink-0">
-              <HardwareImage
-                src={BRAND_IMAGES.logoMark}
-                alt="DELTAHARDWARE logo"
-                fill
-                sizes="32px"
-                className="object-contain"
-              />
+      <footer className="bg-light-inverse-surface text-light-inverse-on-surface py-gutter-xl border-t border-light-on-surface-variant/40">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-lg">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-gutter-sm">
+              <div className="relative w-8 h-8 rounded-sm overflow-hidden bg-light-surface-container-lowest p-0.5 shrink-0">
+                <HardwareImage
+                  src={BRAND_IMAGES.logoMark}
+                  alt="DELTAHARDWARE logo"
+                  fill
+                  sizes="32px"
+                  className="object-contain"
+                />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-headline text-title-md">DELTAHARDWARE</span>
+                <span className="font-mono text-mono-sm text-light-inverse-primary">
+                  MADE IN INDIA · GLOBAL EXPORTS
+                </span>
+              </div>
             </div>
-            <span className="font-headline text-title-md">DELTAHARDWARE</span>
+
+            <div className="flex flex-wrap items-center gap-gutter-lg text-body-md">
+              <Link href="/#catalogue" className="hover:text-light-inverse-primary transition-colors">
+                Catalogue
+              </Link>
+              <Link href="/#exports" className="hover:text-light-inverse-primary transition-colors">
+                Global Exports
+              </Link>
+              <Link href="/products/DH-M90" className="hover:text-light-inverse-primary transition-colors">
+                DH-M90 Flagship
+              </Link>
+              <Link href="/about" className="hover:text-light-inverse-primary transition-colors">
+                Finish Lab
+              </Link>
+              <Link href="/admin" className="hover:text-light-inverse-primary transition-colors">
+                Admin Console
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-gutter-lg text-body-md">
-            <Link href="/#catalogue" className="hover:text-light-inverse-primary transition-colors">
-              Catalogue
-            </Link>
-            <Link href="/products/DH-M90" className="hover:text-light-inverse-primary transition-colors">
-              DH-M90 Flagship
-            </Link>
-            <Link href="/about" className="hover:text-light-inverse-primary transition-colors">
-              Finish Lab
-            </Link>
-            <Link href="/admin" className="hover:text-light-inverse-primary transition-colors">
-              Admin Console
-            </Link>
+          <div className="pt-gutter-md border-t border-light-on-surface-variant/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
+            <p className="font-body text-body-md text-light-inverse-on-surface/80">
+              Architectural Locks, Window Stays &amp; Hinges · Exporting Worldwide from India
+            </p>
+            <p className="font-mono text-mono-sm text-light-inverse-on-surface/90">
+              Designed by <span className="text-light-inverse-primary">GTS — Ganesh Tech Solution</span>
+            </p>
           </div>
-
-          <p className="font-body text-body-md text-light-inverse-on-surface/85">
-            Architectural Locks, Window Stays &amp; Hinges · Retail &amp; B2B Supply
-          </p>
         </div>
       </footer>
 
@@ -406,6 +427,13 @@ export function StorefrontShell({
                   className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
                 >
                   Catalogue
+                </Link>
+                <Link
+                  href="/#exports"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-light-on-surface py-2 border-b border-light-outline-variant"
+                >
+                  Global Exports
                 </Link>
                 <Link
                   href="/about"

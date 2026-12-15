@@ -5,12 +5,16 @@ import Link from 'next/link';
 import {
   AppWindow,
   ArrowRight,
+  Award,
   BadgeCheck,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Compass,
+  FileCheck2,
+  Globe,
   Home,
+  Layers,
   Lock,
   Palette,
   Search,
@@ -19,7 +23,6 @@ import {
   Shield,
   ShoppingCart,
   SlidersHorizontal,
-  Truck,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -70,15 +73,60 @@ const HERO_SPOTLIGHTS: HeroSpotlight[] = [
 ];
 
 const MARQUEE_ITEMS = [
+  { icon: Globe, label: 'EXPORTING FROM INDIA WORLDWIDE' },
   { icon: BadgeCheck, label: '304 STAINLESS STEEL TRACKS' },
   { icon: Lock, label: 'ANSI GRADE 1 SECURITY' },
   { icon: AppWindow, label: '50,000-CYCLE FRICTION STAYS' },
   { icon: Palette, label: 'MATCHED PVD FINISHES' },
-  { icon: Truck, label: '48H DEALER DISPATCH' },
+];
+
+const EXPORT_MARKETS = [
+  {
+    region: 'Middle East & GCC',
+    countries: 'UAE · Saudi Arabia · Qatar · Oman',
+    standard: '500h Coastal PVD Rated',
+    detail:
+      'High-salinity coastal finish protection engineered for luxury villas, hospitality towers, and desert climates.',
+  },
+  {
+    region: 'Europe & United Kingdom',
+    countries: 'UK · Germany · France · Netherlands',
+    standard: 'EN & Euro-Profile 85mm',
+    detail:
+      'Precision Euro-cylinder mortise locksets and 3D concealed hinges calibrated to European door frame profiles.',
+  },
+  {
+    region: 'North America',
+    countries: 'United States · Canada',
+    standard: 'ANSI / BHMA Grade 1',
+    detail:
+      'Heavy-duty deadbolts, anti-drill cylinders, and solid-forged lever locksets tested for 200,000+ cycles.',
+  },
+  {
+    region: 'Africa & Indian Ocean',
+    countries: 'Kenya · South Africa · Nigeria · Mauritius',
+    standard: 'SS 304 Monsoon & Wind-Lock',
+    detail:
+      'Corrosion-proof 304 stainless steel friction window stays and multi-point casement hardware built for longevity.',
+  },
+  {
+    region: 'Asia-Pacific & Australia',
+    countries: 'Australia · Singapore · Malaysia · New Zealand',
+    standard: 'ASTM B117 Verified',
+    detail:
+      'Matched architectural suites in Matte Black, Satin Brass, and Brushed Nickel for modern timber and aluminium openings.',
+  },
+  {
+    region: 'OEM & Private Label',
+    countries: 'Global Distributors & Hardware Brands',
+    standard: 'Custom Laser Marking',
+    detail:
+      'Direct-from-India manufacturer partnerships with bespoke brand engraving, custom PVD runs, and technical spec kits.',
+  },
 ];
 
 export function HomeShowcase() {
-  const { products, addToTray, submitInlineQuote } = useDeltaHardware();
+  const { categories, products, addToTray, submitInlineQuote } = useDeltaHardware();
 
   // Hero Carousel State
   const [heroIdx, setHeroIdx] = useState(0);
@@ -106,6 +154,7 @@ export function HomeShowcase() {
   const [activeCategory, setActiveCategory] = useState<'all' | ProductCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFinishes, setSelectedFinishes] = useState<Record<string, FinishName>>({});
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [expandedSpecs, setExpandedSpecs] = useState<Record<string, boolean>>({});
   const [recentlyAddedSku, setRecentlyAddedSku] = useState<string | null>(null);
 
@@ -148,11 +197,23 @@ export function HomeShowcase() {
   };
 
   const handleCardAddToQuote = (product: HardwareProduct) => {
-    const finish = selectedFinishes[product.sku] ?? product.defaultFinish;
+    const selectedVarId = selectedVariants[product.sku];
+    const currentFinish = selectedFinishes[product.sku] ?? product.defaultFinish;
+    const matchedVar =
+      product.attributes.find((a) => a.id === selectedVarId) ??
+      product.attributes.find(
+        (a) => a.attributeValue.toLowerCase() === currentFinish.toLowerCase()
+      );
+    const variantLabel = matchedVar
+      ? matchedVar.attributeName.toLowerCase() === 'finish'
+        ? matchedVar.attributeValue
+        : `${matchedVar.attributeName}: ${matchedVar.attributeValue}`
+      : currentFinish;
+
     addToTray({
       sku: product.sku,
       name: product.name,
-      finish,
+      finish: variantLabel,
       qty: 1,
     });
     setRecentlyAddedSku(product.sku);
@@ -185,7 +246,7 @@ export function HomeShowcase() {
     <StorefrontShell activePage="home">
       {/* Editorial Dark-Contrast Hero Showcase */}
       <section className="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-lg pb-gutter-xl">
-        <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center overflow-hidden">
+        <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-lg md:p-gutter-xl lg:p-12 min-h-[580px] lg:min-h-[680px] grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center overflow-hidden">
           {/* Hero Left Column */}
           <div className="lg:col-span-6 flex flex-col gap-gutter-lg items-start">
             <motion.div
@@ -194,8 +255,8 @@ export function HomeShowcase() {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary"
             >
-              <BadgeCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="font-mono text-mono-sm">ARCHITECTURAL GRADE · 2026</span>
+              <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="font-mono text-mono-sm">MADE IN INDIA · EXPORTING WORLDWIDE</span>
             </motion.div>
 
             <motion.h1
@@ -214,7 +275,8 @@ export function HomeShowcase() {
               className="font-body text-body-lg text-light-inverse-on-surface/90 max-w-prose text-pretty"
             >
               Solid-forged mortise locks, 304 stainless friction window stays, and 3D concealed
-              hinges—crafted in matched PVD finishes for homes, towers, and dealerships.
+              hinges—manufactured in India and exported globally in matched PVD finishes for homes,
+              towers, and international distributors.
             </motion.p>
 
             <div className="flex flex-wrap items-center gap-gutter-md">
@@ -227,10 +289,10 @@ export function HomeShowcase() {
               </a>
 
               <a
-                href="#quote-desk"
+                href="#exports"
                 className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-transform duration-150 hover:bg-light-surface-container active:scale-95 whitespace-nowrap"
               >
-                <span>Bulk &amp; Retail Quote</span>
+                <span>Global Exports</span>
               </a>
             </div>
 
@@ -267,8 +329,8 @@ export function HomeShowcase() {
             </div>
           </div>
 
-          {/* Hero Right Interactive Carousel Stage */}
-          <div className="lg:col-span-6">
+          {/* Hero Right Interactive Carousel Stage (Expanded Height) */}
+          <div className="lg:col-span-6 w-full">
             <div
               onMouseEnter={() => setHeroHovered(true)}
               onMouseLeave={() => setHeroHovered(false)}
@@ -276,7 +338,7 @@ export function HomeShowcase() {
             >
               <Link
                 href={`/products/${activeSpotlight.sku}`}
-                className="block relative w-full aspect-[4/3] overflow-hidden"
+                className="block relative w-full h-[420px] sm:h-[500px] lg:h-[580px] overflow-hidden"
                 aria-label={`View details for ${activeSpotlight.title}`}
               >
                 <AnimatePresence mode="wait">
@@ -529,28 +591,24 @@ export function HomeShowcase() {
             </div>
           </div>
 
-          {/* Filter Chips */}
+          {/* Dynamic Filter Chips */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md">
             <div
               className="flex flex-wrap items-center gap-gutter-sm"
               role="group"
               aria-label="Filter hardware by category"
             >
-              {(
-                [
-                  { id: 'all', label: 'All Hardware' },
-                  { id: 'locks', label: 'Door Locks' },
-                  { id: 'stays', label: 'Window Stays' },
-                  { id: 'hinges', label: 'Hinges & Latches' },
-                ] as const
-              ).map((chip) => {
-                const active = activeCategory === chip.id;
+              {[
+                { slug: 'all', label: 'All Hardware' },
+                ...categories.map((c) => ({ slug: c.slug, label: c.label })),
+              ].map((chip) => {
+                const active = activeCategory === chip.slug;
                 return (
                   <button
-                    key={chip.id}
+                    key={chip.slug}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setActiveCategory(chip.id)}
+                    onClick={() => setActiveCategory(chip.slug)}
                     className={`inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full font-label text-label-lg transition-colors duration-150 whitespace-nowrap ${
                       active
                         ? 'bg-light-primary text-light-on-primary'
@@ -572,6 +630,19 @@ export function HomeShowcase() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
               {filteredProducts.map((product) => {
                 const currentFinish = selectedFinishes[product.sku] ?? product.defaultFinish;
+                const selectedVariantId = selectedVariants[product.sku];
+                const activeVariant =
+                  product.attributes.find((a) => a.id === selectedVariantId) ??
+                  product.attributes.find(
+                    (a) => a.attributeValue.toLowerCase() === currentFinish.toLowerCase()
+                  );
+                const cardImage = activeVariant?.variantImage || product.image;
+                const activeBadgeText = activeVariant
+                  ? activeVariant.attributeName.toLowerCase() === 'finish'
+                    ? activeVariant.attributeValue
+                    : `${activeVariant.attributeName}: ${activeVariant.attributeValue}`
+                  : currentFinish;
+
                 const specsOpen = !!expandedSpecs[product.sku];
                 const isAdded = recentlyAddedSku === product.sku;
                 const statusBadge =
@@ -590,14 +661,14 @@ export function HomeShowcase() {
                         className="block relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container group"
                       >
                         <HardwareImage
-                          src={product.image}
-                          alt={product.name}
+                          src={cardImage}
+                          alt={`${product.name} — ${activeBadgeText}`}
                           fill
                           sizes="(max-width: 768px) 100vw, 33vw"
                           className="object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         <span className="absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
-                          {currentFinish}
+                          {activeBadgeText}
                         </span>
                         <span
                           className={`absolute top-3 right-3 px-gutter-sm py-1 rounded-full font-mono text-mono-sm ${
@@ -631,18 +702,29 @@ export function HomeShowcase() {
                         <div className="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
                           <div className="flex items-center gap-2">
                             {product.finishes.map((fin) => {
-                              const active = fin === currentFinish;
+                              const active =
+                                (!selectedVariantId && fin === currentFinish) ||
+                                activeVariant?.attributeValue.toLowerCase() ===
+                                  fin.toLowerCase();
                               return (
                                 <button
                                   key={fin}
                                   type="button"
                                   aria-label={`${fin} finish`}
-                                  onClick={() =>
+                                  onClick={() => {
                                     setSelectedFinishes((prev) => ({
                                       ...prev,
                                       [product.sku]: fin,
-                                    }))
-                                  }
+                                    }));
+                                    const matchingAttr = product.attributes.find(
+                                      (a) =>
+                                        a.attributeValue.toLowerCase() === fin.toLowerCase()
+                                    );
+                                    setSelectedVariants((prev) => ({
+                                      ...prev,
+                                      [product.sku]: matchingAttr ? matchingAttr.id : '',
+                                    }));
+                                  }}
                                   className={`w-5 h-5 rounded-full ${FINISH_COLOR_CLASS[fin]} transition-transform hover:scale-110 ${
                                     active
                                       ? 'ring-2 ring-offset-2 ring-light-primary'
@@ -665,6 +747,41 @@ export function HomeShowcase() {
                             {specsOpen ? 'Hide Specs' : 'View Specs'}
                           </button>
                         </div>
+
+                        {product.attributes.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            {product.attributes.map((attr) => {
+                              const isSelected = activeVariant?.id === attr.id;
+                              return (
+                                <button
+                                  key={attr.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedVariants((prev) => ({
+                                      ...prev,
+                                      [product.sku]: attr.id,
+                                    }))
+                                  }
+                                  className={`inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border font-mono text-mono-sm transition-colors ${
+                                    isSelected
+                                      ? 'border-light-primary bg-light-primary/10 text-light-primary'
+                                      : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:border-light-primary'
+                                  }`}
+                                >
+                                  <span className="relative w-4 h-4 rounded-full overflow-hidden shrink-0 bg-light-surface-container">
+                                    <HardwareImage
+                                      src={attr.variantImage}
+                                      alt={attr.attributeValue}
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </span>
+                                  <span>{attr.attributeValue}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
 
                         {specsOpen && (
                           <div className="rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant flex items-center justify-between gap-2">
@@ -737,8 +854,8 @@ export function HomeShowcase() {
               </h2>
             </div>
             <p className="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
-              Every mortise lock, friction window stay, and concealed hinge is CNC-machined and
-              salt-spray tested before dispatch.
+              Every mortise lock, friction window stay, and concealed hinge is CNC-machined in
+              India and salt-spray tested to international architectural standards.
             </p>
           </div>
 
@@ -891,15 +1008,157 @@ export function HomeShowcase() {
 
           <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full">
             <div className="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
-              <Truck className="w-5 h-5" aria-hidden="true" />
+              <Globe className="w-5 h-5" aria-hidden="true" />
             </div>
             <h3 className="font-headline text-title-lg text-light-inverse-on-surface mt-1">
-              Dealers &amp; Wholesalers
+              Global Importers &amp; Dealers
             </h3>
             <p className="text-body-md text-light-inverse-on-surface/90 text-pretty">
-              Tiered wholesale slabs, showroom display boards, and 48-hour dispatch on carton
-              quantities.
+              Direct-from-India export pricing, OEM branding options, showroom display boards, and
+              tiered wholesale slabs for international distributors.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Global Exports from India Section */}
+      <section
+        id="exports"
+        aria-labelledby="exports-heading"
+        className="bg-light-inverse-surface text-light-inverse-on-surface py-section"
+      >
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end">
+            <div className="lg:col-span-7 flex flex-col gap-gutter-sm">
+              <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-inverse-primary">
+                <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>MANUFACTURED IN INDIA · EXPORTING GLOBALLY</span>
+              </span>
+              <h2
+                id="exports-heading"
+                className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-inverse-on-surface text-balance"
+              >
+                Indian Architectural Hardware Engineered for World Markets
+              </h2>
+              <p className="font-body text-body-lg text-light-inverse-on-surface/85 max-w-prose text-pretty">
+                From our precision forging and CNC machining facilities in India, DELTAHARDWARE
+                exports certified locks, 304 stainless window stays, and concealed hinges to
+                architectural distributors, commercial builders, and OEM partners worldwide.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 grid grid-cols-3 gap-gutter-sm pt-gutter-md lg:pt-0 border-t lg:border-t-0 border-light-on-surface-variant">
+              <div className="rounded-lg border border-light-on-surface-variant p-gutter-md flex flex-col gap-1">
+                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
+                  25+
+                </span>
+                <span className="font-mono text-mono-sm text-light-inverse-primary">
+                  COUNTRIES
+                </span>
+              </div>
+              <div className="rounded-lg border border-light-on-surface-variant p-gutter-md flex flex-col gap-1">
+                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
+                  100%
+                </span>
+                <span className="font-mono text-mono-sm text-light-inverse-primary">
+                  MADE IN INDIA
+                </span>
+              </div>
+              <div className="rounded-lg border border-light-on-surface-variant p-gutter-md flex flex-col gap-1">
+                <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
+                  OEM
+                </span>
+                <span className="font-mono text-mono-sm text-light-inverse-primary">
+                  PRIVATE LABEL
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Export Regions Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+            {EXPORT_MARKETS.map((market) => (
+              <article
+                key={market.region}
+                className="rounded-lg border border-light-on-surface-variant bg-light-surface-container-lowest/5 p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-light-primary transition-colors"
+              >
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-mono text-mono-sm text-light-inverse-primary">
+                    {market.standard}
+                  </span>
+                  <h3 className="font-headline text-title-lg text-light-inverse-on-surface">
+                    {market.region}
+                  </h3>
+                  <p className="font-mono text-mono-sm text-light-inverse-on-surface/75">
+                    {market.countries}
+                  </p>
+                </div>
+                <p className="font-body text-body-md text-light-inverse-on-surface/85 text-pretty">
+                  {market.detail}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          {/* Export Capability Strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-on-surface-variant">
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                <Award className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <h3 className="font-headline text-title-md text-light-inverse-on-surface">
+                  International Compliance
+                </h3>
+                <p className="font-body text-body-md text-light-inverse-on-surface/80">
+                  ANSI / BHMA Grade 1, Euro-profile dimensions, and 500-hour ASTM B117 coastal
+                  salt-spray verification.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0">
+                <Layers className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <h3 className="font-headline text-title-md text-light-inverse-on-surface">
+                  OEM &amp; Custom Finish Runs
+                </h3>
+                <p className="font-body text-body-md text-light-inverse-on-surface/80">
+                  Private-label laser engraving, custom architectural PVD tones, and branded
+                  display boards for overseas showrooms.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center shrink-0">
+                <FileCheck2 className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <h3 className="font-headline text-title-md text-light-inverse-on-surface">
+                  Dedicated India Export Desk
+                </h3>
+                <p className="font-body text-body-md text-light-inverse-on-surface/80">
+                  Direct factory quotations, HS code compliance, material test certificates, and
+                  physical PVD sample boxes.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+            <p className="font-mono text-mono-sm text-light-inverse-on-surface/80">
+              DIRECT MANUFACTURER EXPORTS FROM INDIA · WHOLESALE &amp; OEM INQUIRIES WELCOME
+            </p>
+            <a
+              href="#quote-desk"
+              className="inline-flex items-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform whitespace-nowrap"
+            >
+              <span>Request Export Catalogue &amp; Pricing</span>
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
@@ -911,7 +1170,7 @@ export function HomeShowcase() {
             <div>
               <span className="font-mono text-mono-sm text-light-secondary">PROVEN ON SITE</span>
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1">
-                Trusted by Architects, Builders &amp; Dealers
+                Trusted by Architects, Builders &amp; Global Partners
               </h2>
             </div>
             <span className="font-mono text-mono-sm text-light-on-surface-variant">
@@ -936,7 +1195,7 @@ export function HomeShowcase() {
             <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
               <p className="font-body text-body-md text-light-on-surface text-pretty">
                 &ldquo;Their 304 stainless friction stays hold heavy double-glazed casement windows
-                steady even during monsoon gusts. Zero callbacks in three years.&rdquo;
+                steady even during coastal gusts. Zero callbacks in three years.&rdquo;
               </p>
               <div className="pt-gutter-sm border-t border-light-outline-variant">
                 <p className="font-headline text-title-md text-light-on-surface">Harpreet Gill</p>
@@ -948,8 +1207,8 @@ export function HomeShowcase() {
 
             <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
               <p className="font-body text-body-md text-light-on-surface text-pretty">
-                &ldquo;48-hour carton dispatch and clean display boards make DELTAHARDWARE our
-                fastest-moving architectural hardware line.&rdquo;
+                &ldquo;Consistent PVD finish calibration and clean showroom display boards make
+                DELTAHARDWARE our fastest-moving Indian architectural hardware export line.&rdquo;
               </p>
               <div className="pt-gutter-sm border-t border-light-outline-variant">
                 <p className="font-headline text-title-md text-light-on-surface">Suresh Agarwal</p>

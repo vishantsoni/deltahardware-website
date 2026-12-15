@@ -1,8 +1,14 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Plus, Save, Send, Trash2 } from 'lucide-react';
-import { formatINR, QuoteLineItem } from '@/lib/hardware-data';
+import { Globe, Plus, Save, Send, Trash2 } from 'lucide-react';
+import {
+  CURRENCY_OPTIONS,
+  formatCurrencyAmount,
+  formatINR,
+  QuoteCurrencyCode,
+  QuoteLineItem,
+} from '@/lib/hardware-data';
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { AdminShell } from '@/components/AdminShell';
 import { HardwareImage } from '@/components/HardwareImage';
@@ -14,7 +20,12 @@ interface AdminQuoteBuilderViewProps {
 interface QuoteDraft {
   lineItems: QuoteLineItem[];
   notes: string;
+  currency: QuoteCurrencyCode;
+  exchangeRate: number;
+  taxRate: number;
 }
+
+const CURRENCY_CODES: QuoteCurrencyCode[] = ['INR', 'USD', 'EUR', 'GBP', 'AED'];
 
 export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewProps) {
   const { quotes, products, adminLoading, updateQuoteDetails } = useDeltaHardware();
@@ -43,14 +54,22 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
     [activeDraft, activeQuote]
   );
   const notes = activeDraft?.notes ?? activeQuote?.notes ?? '';
+  const currency: QuoteCurrencyCode =
+    activeDraft?.currency ?? activeQuote?.currency ?? 'INR';
+  const exchangeRate: number =
+    activeDraft?.exchangeRate ??
+    activeQuote?.exchangeRate ??
+    CURRENCY_OPTIONS[currency].defaultInrPerUnit;
+  const taxRate: number =
+    activeDraft?.taxRate ?? activeQuote?.taxRate ?? (currency === 'INR' ? 18 : 0);
   const hasUnsavedChanges = Boolean(activeDraft);
 
-  const subtotal = useMemo(
+  const subtotalInr = useMemo(
     () => lineItems.reduce((sum, item) => sum + item.qty * item.unitRate, 0),
     [lineItems]
   );
-  const gst = subtotal * 0.18;
-  const grandTotal = subtotal + gst;
+  const taxAmountInr = subtotalInr * (taxRate / 100);
+  const grandTotalInr = subtotalInr + taxAmountInr;
 
   if (!activeQuote) {
     return (
@@ -71,12 +90,19 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
     );
   }
 
-  const updateLocalDraft = (next: QuoteDraft) => {
+  const updateLocalDraft = (patch: Partial<QuoteDraft>) => {
     setError(null);
     setSavedQuoteId(null);
     setDrafts((prev) => ({
       ...prev,
-      [activeQuote.id]: next,
+      [activeQuote.id]: {
+        lineItems,
+        notes,
+        currency,
+        exchangeRate,
+        taxRate,
+        ...patch,
+      },
     }));
   };
 
@@ -88,12 +114,39 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
     });
   };
 
+  const handleCurrencyChange = (nextCurrency: QuoteCurrencyCode) => {
+    const cfg = CURRENCY_OPTIONS[nextCurrency];
+    const nextTax =
+      nextCurrency === 'INR' && taxRate === 0
+        ? 18
+        : nextCurrency !== 'INR' && taxRate === 18
+        ? 0
+        : taxRate;
+    updateLocalDraft({
+      currency: nextCurrency,
+      exchangeRate: cfg.defaultInrPerUnit,
+      taxRate: nextTax,
+    });
+  };
+
+  const handleExchangeRateChange = (rawVal: string) => {
+    const parsed = Number.parseFloat(rawVal);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    updateLocalDraft({ exchangeRate: parsed });
+  };
+
+  const handleTaxRateChange = (rawVal: string) => {
+    const parsed = Number.parseFloat(rawVal);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 50) return;
+    updateLocalDraft({ taxRate: parsed });
+  };
+
   const handleQtyChange = (index: number, nextQty: number) => {
     const safeQty = Math.max(1, Number.isFinite(nextQty) ? nextQty : 1);
     const updated = lineItems.map((item, idx) =>
       idx === index ? { ...item, qty: safeQty } : item
     );
-    updateLocalDraft({ lineItems: updated, notes });
+    updateLocalDraft({ lineItems: updated });
   };
 
   const handleRateChange = (index: number, nextRate: number) => {
@@ -101,41 +154,48 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
     const updated = lineItems.map((item, idx) =>
       idx === index ? { ...item, unitRate: safeRate } : item
     );
-    updateLocalDraft({ lineItems: updated, notes });
+    updateLocalDraft({ lineItems: updated });
   };
 
   const handleRemoveLine = (index: number) => {
     const updated = lineItems.filter((_, idx) => idx !== index);
-    updateLocalDraft({ lineItems: updated, notes });
+    updateLocalDraft({ lineItems: updated });
   };
 
   const handleAddLineItem = () => {
     const prod = products.find((p) => p.sku === skuToAdd) ?? products[0];
     if (!prod) return;
+    const firstAttr = prod.attributes[0];
     const updated: QuoteLineItem[] = [
       ...lineItems,
       {
         sku: prod.sku,
         name: prod.name,
         specLabel: `${prod.sku} · ${prod.sizes[0] ?? 'Standard'}`,
-        finish: prod.defaultFinish,
+        finish: firstAttr?.attributeValue ?? prod.defaultFinish,
         qty: 10,
-        unitRate: prod.unitRateInr,
-        image: prod.image,
+        unitRate: prod.unitRateInr + (firstAttr?.priceDeltaInr ?? 0),
+        image: firstAttr?.variantImage ?? prod.image,
       },
     ];
-    updateLocalDraft({ lineItems: updated, notes });
+    updateLocalDraft({ lineItems: updated });
   };
 
   const handleNotesChange = (nextNotes: string) => {
-    updateLocalDraft({ lineItems, notes: nextNotes });
+    updateLocalDraft({ notes: nextNotes });
   };
 
   const handleSaveDraft = async () => {
     setError(null);
     setSaving(true);
     try {
-      await updateQuoteDetails(activeQuote.id, { notes, lineItems });
+      await updateQuoteDetails(activeQuote.id, {
+        notes,
+        lineItems,
+        currency,
+        exchangeRate,
+        taxRate,
+      });
       clearLocalDraft(activeQuote.id);
       setSavedQuoteId(activeQuote.id);
     } catch (err) {
@@ -155,6 +215,9 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
         status: 'Quoted',
         notes,
         lineItems,
+        currency,
+        exchangeRate,
+        taxRate,
       });
       clearLocalDraft(activeQuote.id);
       setSentQuoteId(activeQuote.id);
@@ -174,12 +237,16 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
   const statusBadgeText =
     activeQuote.status === 'Pending'
       ? 'PENDING REVIEW'
+      : activeQuote.status === 'Dispatched'
+      ? 'COMPLETED'
       : activeQuote.status.toUpperCase();
 
   const statusBadgeClasses =
     activeQuote.status === 'Pending'
       ? 'bg-light-error-container text-light-on-error-container'
       : 'bg-light-secondary-container text-light-on-secondary-container';
+
+  const activeCurrencyCfg = CURRENCY_OPTIONS[currency];
 
   return (
     <AdminShell
@@ -265,32 +332,34 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
             {activeQuote.tierDetail}
           </p>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            {activeQuote.gstin ? `GSTIN: ${activeQuote.gstin}` : 'Standard Tax Invoice'}
+            {activeQuote.gstin ? `GSTIN: ${activeQuote.gstin}` : 'Export / Wholesale Invoice'}
           </p>
         </div>
 
         <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
           <span className="font-mono text-mono-sm text-light-on-surface-variant">
-            DELIVERY TARGET
+            QUOTATION CURRENCY
           </span>
-          <p className="font-headline text-title-lg text-light-on-surface">
-            {activeQuote.deliveryTarget}
+          <p className="font-headline text-title-lg text-light-primary">
+            {activeCurrencyCfg.code} ({activeCurrencyCfg.symbol.trim()})
           </p>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            {activeQuote.deliveryEta}
+            {currency === 'INR'
+              ? `Domestic INR · ${taxRate}% GST`
+              : `1 ${currency} = ₹${exchangeRate} · ${taxRate}% Tax`}
           </p>
         </div>
       </section>
 
       {/* Line Items Pricing Table */}
       <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden flex flex-col">
-        <div className="p-gutter-lg border-b border-light-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+        <div className="p-gutter-lg border-b border-light-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
           <div>
             <h2 className="font-headline text-title-lg text-light-on-surface">
               Itemized Quote Pricing
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              Adjust unit prices or quantities below; GST (18%) and totals recalculate live.
+              Switch between INR, USD, EUR, GBP, or AED — exchange conversion and tax recalculate live.
             </p>
           </div>
 
@@ -318,15 +387,82 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
           </div>
         </div>
 
+        {/* Multi-Currency & Export Tax Control Bar */}
+        <div className="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-end gap-gutter-md">
+          <label className="flex flex-col gap-1 min-w-[220px]">
+            <span className="font-mono text-mono-sm text-light-on-surface-variant inline-flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+              <span>QUOTE CURRENCY</span>
+            </span>
+            <select
+              aria-label="Select quote currency"
+              value={currency}
+              onChange={(e) =>
+                handleCurrencyChange(e.target.value as QuoteCurrencyCode)
+              }
+              className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-label text-label-sm text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            >
+              {CURRENCY_CODES.map((code) => (
+                <option key={code} value={code}>
+                  {CURRENCY_OPTIONS[code].label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {currency !== 'INR' && (
+            <label className="flex flex-col gap-1">
+              <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                EXCHANGE RATE (1 {currency} = INR)
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  aria-label={`INR per 1 ${currency}`}
+                  value={exchangeRate}
+                  onChange={(e) => handleExchangeRateChange(e.target.value)}
+                  className="w-28 rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 font-mono text-mono-sm tabular-nums text-light-on-surface focus:outline-none focus:border-light-primary"
+                />
+              </div>
+            </label>
+          )}
+
+          <label className="flex flex-col gap-1 min-w-[210px]">
+            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+              TAX / EXPORT DUTY MODE
+            </span>
+            <select
+              aria-label="Select tax rate"
+              value={String(taxRate)}
+              onChange={(e) => handleTaxRateChange(e.target.value)}
+              className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-label text-label-sm text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            >
+              <option value="0">0% Export (Zero-Rated LUT)</option>
+              <option value="5">5% Reduced Tax</option>
+              <option value="12">12% GST</option>
+              <option value="18">18% Domestic GST (India)</option>
+            </select>
+          </label>
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-light-surface-container-low border-b border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
                 <th className="py-3 px-gutter-lg font-medium">Hardware Model</th>
-                <th className="py-3 px-gutter-md font-medium">Finish</th>
+                <th className="py-3 px-gutter-md font-medium">Variant / Finish</th>
                 <th className="py-3 px-gutter-md font-medium">Qty</th>
-                <th className="py-3 px-gutter-md font-medium">Unit Rate (INR)</th>
-                <th className="py-3 px-gutter-lg font-medium text-right">Line Total</th>
+                <th className="py-3 px-gutter-md font-medium">
+                  Unit Rate {currency === 'INR' ? '(INR)' : `(INR Base → ${currency})`}
+                </th>
+                <th className="py-3 px-gutter-lg font-medium text-right">
+                  Line Total ({currency})
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline-variant text-body-md">
@@ -341,7 +477,7 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
                 </tr>
               ) : (
                 lineItems.map((item, idx) => {
-                  const lineTotal = item.qty * item.unitRate;
+                  const lineTotalInr = item.qty * item.unitRate;
                   return (
                     <tr key={`${item.sku}-${idx}`}>
                       <td className="py-4 px-gutter-lg">
@@ -379,18 +515,29 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
                         />
                       </td>
                       <td className="py-4 px-gutter-md">
-                        <input
-                          type="number"
-                          min={1}
-                          aria-label={`Unit rate for ${item.name}`}
-                          value={item.unitRate}
-                          onChange={(e) => handleRateChange(idx, parseInt(e.target.value, 10))}
-                          className="w-24 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-mono text-mono-sm tabular-nums bg-light-surface-container-lowest focus:outline-none focus:border-light-primary"
-                        />
+                        <div className="flex flex-col gap-0.5">
+                          <input
+                            type="number"
+                            min={1}
+                            aria-label={`Base INR unit rate for ${item.name}`}
+                            value={item.unitRate}
+                            onChange={(e) =>
+                              handleRateChange(idx, parseInt(e.target.value, 10))
+                            }
+                            className="w-24 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-mono text-mono-sm tabular-nums bg-light-surface-container-lowest focus:outline-none focus:border-light-primary"
+                          />
+                          {currency !== 'INR' && (
+                            <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
+                              ≈ {formatCurrencyAmount(item.unitRate, currency, exchangeRate)} / unit
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-4 px-gutter-lg text-right font-mono text-title-md text-light-on-surface tabular-nums whitespace-nowrap">
                         <div className="inline-flex items-center gap-gutter-sm">
-                          <span>{formatINR(lineTotal)}</span>
+                          <span>
+                            {formatCurrencyAmount(lineTotalInr, currency, exchangeRate)}
+                          </span>
                           {lineItems.length > 1 && (
                             <button
                               type="button"
@@ -411,12 +558,12 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
           </table>
         </div>
 
-        {/* Totals & Dispatch Notes */}
+        {/* Totals & Quotation Notes */}
         <div className="p-gutter-lg bg-light-surface-container-low border-t border-light-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
           <div className="lg:col-span-7 flex flex-col gap-gutter-xs">
             <label className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm text-light-on-surface">
-                Dispatch &amp; Packaging Notes
+                Quotation &amp; Specification Notes
               </span>
               <textarea
                 rows={3}
@@ -427,35 +574,47 @@ export function AdminQuoteBuilderView({ initialQuoteId }: AdminQuoteBuilderViewP
             </label>
             {quoteSentBanner && (
               <p className="font-label text-label-lg text-light-secondary mt-2" role="status">
-                Official quote saved and sent to {activeQuote.customerName} ({activeQuote.contactInfo}).
+                Official {currency} quote saved and sent to {activeQuote.customerName} ({activeQuote.contactInfo}).
               </p>
             )}
             {quoteSavedBanner && !quoteSentBanner && (
               <p className="font-label text-label-sm text-light-secondary mt-2" role="status">
-                Draft changes saved for Quote #{activeQuote.id}.
+                Draft changes ({currency}) saved for Quote #{activeQuote.id}.
               </p>
             )}
           </div>
 
           <div className="lg:col-span-5 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
             <div className="flex justify-between text-body-md text-light-on-surface-variant">
-              <span>Subtotal</span>
+              <span>Subtotal ({currency})</span>
               <span className="font-mono tabular-nums text-light-on-surface">
-                {formatINR(subtotal)}
+                {formatCurrencyAmount(subtotalInr, currency, exchangeRate)}
               </span>
             </div>
             <div className="flex justify-between text-body-md text-light-on-surface-variant">
-              <span>GST (18%)</span>
+              <span>
+                {taxRate === 0
+                  ? 'Export Tax (0% Zero-Rated)'
+                  : `GST / Tax (${taxRate}%)`}
+              </span>
               <span className="font-mono tabular-nums text-light-on-surface">
-                {formatINR(gst)}
+                {formatCurrencyAmount(taxAmountInr, currency, exchangeRate)}
               </span>
             </div>
             <div className="pt-gutter-sm border-t border-light-outline-variant flex justify-between items-baseline">
-              <span className="font-headline text-title-lg text-light-on-surface">Grand Total</span>
+              <span className="font-headline text-title-lg text-light-on-surface">
+                Grand Total ({currency})
+              </span>
               <span className="font-headline text-headline-md text-light-primary tabular-nums">
-                {formatINR(grandTotal)}
+                {formatCurrencyAmount(grandTotalInr, currency, exchangeRate)}
               </span>
             </div>
+            {currency !== 'INR' && (
+              <div className="flex justify-between text-mono-sm font-mono text-light-on-surface-variant pt-1">
+                <span>Base INR Equivalent</span>
+                <span className="tabular-nums">{formatINR(grandTotalInr)}</span>
+              </div>
+            )}
           </div>
         </div>
       </section>

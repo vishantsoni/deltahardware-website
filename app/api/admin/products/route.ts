@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/admin-auth';
 import { createProduct } from '@/lib/db-store';
-
-const ALLOWED_CATEGORIES = new Set([
-  'Door Locks',
-  'Window Stays',
-  'Hinges & Latches',
-]);
+import type { ProductAttributeVariant } from '@/lib/hardware-data';
 
 export async function POST(req: NextRequest) {
   const admin = verifyAdminRequest(req);
@@ -18,15 +13,20 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as {
       name?: unknown;
       sku?: unknown;
+      category?: unknown;
       categoryLabel?: unknown;
       unitRateInr?: unknown;
       description?: unknown;
+      image?: unknown;
+      attributes?: unknown;
     };
 
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     const sku = typeof body.sku === 'string' ? body.sku.trim() : '';
     const categoryLabel =
       typeof body.categoryLabel === 'string' ? body.categoryLabel.trim() : '';
+    const category =
+      typeof body.category === 'string' ? body.category.trim() : undefined;
 
     if (name.length < 2 || name.length > 200) {
       return NextResponse.json(
@@ -40,9 +40,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (!ALLOWED_CATEGORIES.has(categoryLabel)) {
+    if (categoryLabel.length < 2 || categoryLabel.length > 120) {
       return NextResponse.json(
-        { error: 'Invalid hardware category.' },
+        { error: 'Please choose or enter a valid hardware category.' },
         { status: 400 }
       );
     }
@@ -53,16 +53,21 @@ export async function POST(req: NextRequest) {
         : undefined;
     const description =
       typeof body.description === 'string' ? body.description.trim() : undefined;
+    const image =
+      typeof body.image === 'string' ? body.image.trim() : undefined;
+    const attributes = Array.isArray(body.attributes)
+      ? (body.attributes as ProductAttributeVariant[])
+      : undefined;
 
     const product = await createProduct({
       name,
       sku,
-      categoryLabel: categoryLabel as
-        | 'Door Locks'
-        | 'Window Stays'
-        | 'Hinges & Latches',
+      category,
+      categoryLabel,
       unitRateInr,
       description,
+      image,
+      attributes,
     });
 
     return NextResponse.json({ product }, { status: 201 });

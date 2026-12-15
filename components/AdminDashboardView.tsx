@@ -2,47 +2,80 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Trash2, X } from 'lucide-react';
+import { FolderPlus, Layers, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { FINISH_ABBR, QuoteStatus } from '@/lib/hardware-data';
+import {
+  BRAND_IMAGES,
+  FINISH_ABBR,
+  formatINR,
+  HardwareProduct,
+  ProductAttributeVariant,
+  QuoteStatus,
+} from '@/lib/hardware-data';
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { AdminShell } from '@/components/AdminShell';
 import { HardwareImage } from '@/components/HardwareImage';
+import { ImagePickerField } from '@/components/ImagePickerField';
+
+function createBlankAttributeRow(fallbackImage: string): ProductAttributeVariant {
+  return {
+    id: `attr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    attributeName: 'Finish',
+    attributeValue: '',
+    variantImage: fallbackImage,
+    skuSuffix: '',
+    priceDeltaInr: 0,
+  };
+}
 
 export function AdminDashboardView() {
   const {
+    categories,
     products,
     quotes,
     adminLoading,
+    addCategory,
+    deleteCategory,
     toggleProductStock,
     deleteProduct,
     addProduct,
+    updateProduct,
     advanceQuoteStatus,
   } = useDeltaHardware();
 
   const [navView, setNavView] = useState<'all' | 'products' | 'quotes'>('all');
   const [productSearch, setProductSearch] = useState('');
   const [quoteFilter, setQuoteFilter] = useState<'all' | QuoteStatus>('all');
-  const [addModalOpen, setAddModalOpen] = useState(false);
+
+  // Category creation state
+  const [newCatLabel, setNewCatLabel] = useState('');
+  const [newCatDesc, setNewCatDesc] = useState('');
+  const [savingCategory, setSavingCategory] = useState(false);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
+
+  // Add / Edit Product modal state
+  const [productModalOpen, setProductModalOpen] = useState(false);
+  const [editingSku, setEditingSku] = useState<string | null>(null);
+  const [prodName, setProdName] = useState('');
+  const [prodSku, setProdSku] = useState('');
+  const [prodRate, setProdRate] = useState('1950');
+  const [prodCatSlug, setProdCatSlug] = useState(categories[0]?.slug ?? 'locks');
+  const [prodDesc, setProdDesc] = useState('');
+  const [prodImage, setProdImage] = useState(BRAND_IMAGES.prodMortiseHandle);
+  const [prodAttributes, setProdAttributes] = useState<ProductAttributeVariant[]>([]);
+
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
   const [savingProduct, setSavingProduct] = useState(false);
 
-  const [newProdName, setNewProdName] = useState('');
-  const [newProdSku, setNewProdSku] = useState('');
-  const [newProdRate, setNewProdRate] = useState('1950');
-  const [newProdCat, setNewProdCat] = useState<
-    'Door Locks' | 'Window Stays' | 'Hinges & Latches'
-  >('Door Locks');
-
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && addModalOpen) setAddModalOpen(false);
+      if (e.key === 'Escape' && productModalOpen) setProductModalOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [addModalOpen]);
+  }, [productModalOpen]);
 
   const filteredProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
@@ -67,25 +100,153 @@ export function AdminDashboardView() {
       0
     ) + 3316;
 
-  const handleAddProductSubmit = async (e: React.FormEvent) => {
+  const openAddProductModal = () => {
+    setEditingSku(null);
+    setModalError(null);
+    setProdName('');
+    setProdSku('');
+    setProdRate('1950');
+    setProdCatSlug(categories[0]?.slug ?? 'locks');
+    setProdDesc('');
+    const defaultImg = BRAND_IMAGES.prodMortiseHandle;
+    setProdImage(defaultImg);
+    setProdAttributes([
+      {
+        id: `attr-init-mb-${Date.now()}`,
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.heroMortiseLock,
+        skuSuffix: 'MB',
+        priceDeltaInr: 0,
+      },
+      {
+        id: `attr-init-sb-${Date.now() + 1}`,
+        attributeName: 'Finish',
+        attributeValue: 'Satin Brass',
+        variantImage: BRAND_IMAGES.prodConcealedHinge,
+        skuSuffix: 'SB',
+        priceDeltaInr: 150,
+      },
+    ]);
+    setProductModalOpen(true);
+  };
+
+  const openEditProductModal = (product: HardwareProduct) => {
+    setEditingSku(product.sku);
+    setModalError(null);
+    setProdName(product.name);
+    setProdSku(product.sku);
+    setProdRate(String(product.unitRateInr));
+    setProdCatSlug(product.category);
+    setProdDesc(product.description);
+    setProdImage(product.image);
+    setProdAttributes(
+      product.attributes.length > 0
+        ? product.attributes.map((a) => ({ ...a }))
+        : [createBlankAttributeRow(product.image)]
+    );
+    setProductModalOpen(true);
+  };
+
+  const handleAddCategorySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newProdName.trim() || !newProdSku.trim()) return;
+    if (!newCatLabel.trim()) return;
+    setCategoryError(null);
+    setSavingCategory(true);
+    try {
+      await addCategory({
+        label: newCatLabel.trim(),
+        description: newCatDesc.trim() || undefined,
+      });
+      setNewCatLabel('');
+      setNewCatDesc('');
+    } catch (err) {
+      setCategoryError(
+        err instanceof Error ? err.message : 'Unable to create category.'
+      );
+    } finally {
+      setSavingCategory(false);
+    }
+  };
+
+  const handleDeleteCategory = async (slug: string) => {
+    setCategoryError(null);
+    setBusyKey(`cat:${slug}`);
+    try {
+      await deleteCategory(slug);
+    } catch (err) {
+      setCategoryError(
+        err instanceof Error ? err.message : 'Unable to delete category.'
+      );
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleAttributeChange = (
+    index: number,
+    patch: Partial<ProductAttributeVariant>
+  ) => {
+    setProdAttributes((prev) =>
+      prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row))
+    );
+  };
+
+  const handleRemoveAttribute = (index: number) => {
+    setProdAttributes((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleProductSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prodName.trim() || (!editingSku && !prodSku.trim())) return;
     setModalError(null);
     setSavingProduct(true);
     try {
-      const parsedRate = Number.parseInt(newProdRate, 10);
-      await addProduct({
-        name: newProdName,
-        sku: newProdSku,
-        categoryLabel: newProdCat,
-        unitRateInr:
-          Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : undefined,
-      });
-      setNewProdName('');
-      setNewProdSku('');
-      setNewProdRate('1950');
-      setNewProdCat('Door Locks');
-      setAddModalOpen(false);
+      const parsedRate = Number.parseInt(prodRate, 10);
+      const selectedCategory =
+        categories.find((c) => c.slug === prodCatSlug) ?? categories[0];
+      const categoryLabel = selectedCategory?.label ?? 'Door Locks';
+      const categorySlug = selectedCategory?.slug ?? prodCatSlug;
+
+      const cleanedAttributes = prodAttributes
+        .filter((a) => a.attributeName.trim() && a.attributeValue.trim())
+        .map((a) => ({
+          ...a,
+          attributeName: a.attributeName.trim(),
+          attributeValue: a.attributeValue.trim(),
+          skuSuffix: a.skuSuffix?.trim() || undefined,
+          variantImage: a.variantImage || prodImage,
+          priceDeltaInr: Number.isFinite(Number(a.priceDeltaInr))
+            ? Math.round(Number(a.priceDeltaInr))
+            : 0,
+        }));
+
+      if (editingSku) {
+        await updateProduct(editingSku, {
+          name: prodName.trim(),
+          category: categorySlug,
+          categoryLabel,
+          description: prodDesc.trim() || undefined,
+          unitRateInr:
+            Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : undefined,
+          image: prodImage,
+          attributes: cleanedAttributes,
+        });
+      } else {
+        await addProduct({
+          name: prodName.trim(),
+          sku: prodSku.trim(),
+          category: categorySlug,
+          categoryLabel,
+          description: prodDesc.trim() || undefined,
+          unitRateInr:
+            Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : undefined,
+          image: prodImage,
+          attributes: cleanedAttributes,
+        });
+      }
+
+      setProductModalOpen(false);
     } catch (err) {
       setModalError(
         err instanceof Error ? err.message : 'Unable to save hardware SKU.'
@@ -146,7 +307,7 @@ export function AdminDashboardView() {
       headerRight={
         <button
           type="button"
-          onClick={() => setAddModalOpen(true)}
+          onClick={openAddProductModal}
           className="inline-flex items-center gap-gutter-xs px-gutter-md md:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform whitespace-nowrap"
         >
           <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -199,19 +360,19 @@ export function AdminDashboardView() {
               {products.length}
             </span>
             <span className="font-body text-body-md text-light-on-surface-variant">
-              Locks, Stays &amp; Hinges
+              Across {categories.length} categories
             </span>
           </div>
 
           <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
             <span className="font-mono text-mono-sm text-light-on-surface-variant">
-              PENDING DISPATCH
+              QUOTES SENT
             </span>
             <span className="font-headline text-headline-lg text-light-on-surface tabular-nums">
               {pendingDispatchCount}
             </span>
             <span className="font-body text-body-md text-light-on-surface-variant">
-              48h SLA on track
+              Active export &amp; B2B proposals
             </span>
           </div>
 
@@ -229,6 +390,103 @@ export function AdminDashboardView() {
         </section>
       )}
 
+      {/* Hardware Categories Manager */}
+      {navView !== 'quotes' && (
+        <section
+          id="categories-section"
+          className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden flex flex-col"
+        >
+          <div className="p-gutter-lg border-b border-light-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+            <div>
+              <h2 className="font-headline text-title-lg text-light-on-surface flex items-center gap-2">
+                <FolderPlus className="w-5 h-5 text-light-primary" aria-hidden="true" />
+                <span>Hardware Categories</span>
+              </h2>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                Add custom product categories — they appear immediately on the storefront filter bar and product form.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleAddCategorySubmit}
+              className="flex flex-wrap items-center gap-gutter-xs"
+            >
+              <input
+                required
+                type="text"
+                value={newCatLabel}
+                onChange={(e) => setNewCatLabel(e.target.value)}
+                placeholder="Category name (e.g., Pull Handles)"
+                className="rounded-full bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+              <input
+                type="text"
+                value={newCatDesc}
+                onChange={(e) => setNewCatDesc(e.target.value)}
+                placeholder="Short description (optional)"
+                className="rounded-full bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+              <button
+                type="submit"
+                disabled={savingCategory}
+                className="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors whitespace-nowrap disabled:opacity-60"
+              >
+                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{savingCategory ? 'Adding...' : 'Add Category'}</span>
+              </button>
+            </form>
+          </div>
+
+          {categoryError && (
+            <div
+              role="alert"
+              className="mx-gutter-lg mt-gutter-md rounded-lg bg-light-error-container text-light-on-error-container px-gutter-md py-2 text-body-md"
+            >
+              {categoryError}
+            </div>
+          )}
+
+          <div className="p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
+            {categories.map((cat) => {
+              const skuCount = products.filter((p) => p.category === cat.slug).length;
+              return (
+                <div
+                  key={cat.slug}
+                  className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-3 flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="font-label text-label-lg text-light-on-surface truncate">
+                        {cat.label}
+                      </p>
+                      <span className="font-mono text-mono-sm text-light-secondary shrink-0">
+                        {skuCount} SKU{skuCount === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                    {cat.description && (
+                      <p className="font-body text-body-md text-light-on-surface-variant line-clamp-1 mt-0.5">
+                        {cat.description}
+                      </p>
+                    )}
+                  </div>
+                  {categories.length > 1 && (
+                    <button
+                      type="button"
+                      disabled={busyKey === `cat:${cat.slug}`}
+                      onClick={() => void handleDeleteCategory(cat.slug)}
+                      aria-label={`Delete category ${cat.label}`}
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors shrink-0 disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Product Management Section */}
       {navView !== 'quotes' && (
         <section
@@ -238,10 +496,10 @@ export function AdminDashboardView() {
           <div className="p-gutter-lg border-b border-light-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
             <div>
               <h2 className="font-headline text-title-lg text-light-on-surface">
-                Product Catalogue
+                Product Catalogue &amp; Variants
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Toggle stock availability or add new hardware SKUs.
+                Manage SKUs, attribute variants with variant images, and stock availability.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -267,7 +525,8 @@ export function AdminDashboardView() {
                 <tr className="bg-light-surface-container-low border-b border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
                   <th className="py-3 px-gutter-lg font-medium">Product &amp; SKU</th>
                   <th className="py-3 px-gutter-md font-medium">Category</th>
-                  <th className="py-3 px-gutter-md font-medium">Finishes</th>
+                  <th className="py-3 px-gutter-md font-medium">Attributes &amp; Variants</th>
+                  <th className="py-3 px-gutter-md font-medium">Base Rate</th>
                   <th className="py-3 px-gutter-md font-medium">Status</th>
                   <th className="py-3 px-gutter-lg font-medium text-right">Action</th>
                 </tr>
@@ -275,13 +534,14 @@ export function AdminDashboardView() {
               <tbody className="divide-y divide-light-outline-variant text-body-md">
                 {filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 px-gutter-lg text-center text-light-on-surface-variant">
+                    <td colSpan={6} className="py-8 px-gutter-lg text-center text-light-on-surface-variant">
                       No SKUs match &ldquo;{productSearch}&rdquo;.
                     </td>
                   </tr>
                 ) : (
                   filteredProducts.map((product) => {
                     const isInStock = product.stockStatus === 'In Stock';
+                    const variantCount = product.attributes.length;
                     return (
                       <tr
                         key={product.sku}
@@ -314,8 +574,37 @@ export function AdminDashboardView() {
                         <td className="py-3.5 px-gutter-md text-light-on-surface-variant whitespace-nowrap">
                           {product.categoryLabel}
                         </td>
-                        <td className="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface whitespace-nowrap">
-                          {product.finishes.map((f) => FINISH_ABBR[f]).join(' · ')}
+                        <td className="py-3.5 px-gutter-md whitespace-nowrap">
+                          {variantCount > 0 ? (
+                            <div className="flex items-center gap-2">
+                              <div className="flex -space-x-1.5">
+                                {product.attributes.slice(0, 3).map((attr) => (
+                                  <div
+                                    key={attr.id}
+                                    title={`${attr.attributeName}: ${attr.attributeValue}`}
+                                    className="relative w-6 h-6 rounded-full overflow-hidden border border-light-surface-container-lowest ring-1 ring-light-outline-variant bg-light-surface-container"
+                                  >
+                                    <HardwareImage
+                                      src={attr.variantImage}
+                                      alt={attr.attributeValue}
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                              <span className="font-mono text-mono-sm text-light-on-surface">
+                                {variantCount} variant{variantCount === 1 ? '' : 's'}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                              {product.finishes.map((f) => FINISH_ABBR[f]).join(' · ')}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">
+                          {formatINR(product.unitRateInr)}
                         </td>
                         <td className="py-3.5 px-gutter-md whitespace-nowrap">
                           <span
@@ -330,6 +619,14 @@ export function AdminDashboardView() {
                         </td>
                         <td className="py-3.5 px-gutter-lg text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-gutter-xs">
+                            <button
+                              type="button"
+                              onClick={() => openEditProductModal(product)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors"
+                            >
+                              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Edit</span>
+                            </button>
                             <button
                               type="button"
                               disabled={busyKey === `stock:${product.sku}`}
@@ -373,7 +670,7 @@ export function AdminDashboardView() {
                 Incoming Quote Requests
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Review homeowner, contractor, and dealer inquiries and update status.
+                Review homeowner, contractor, and international dealer inquiries.
               </p>
             </div>
             <div className="flex flex-wrap gap-gutter-xs">
@@ -403,7 +700,7 @@ export function AdminDashboardView() {
                 <tr className="bg-light-surface-container-low border-b border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
                   <th className="py-3 px-gutter-lg font-medium">Ref &amp; Customer</th>
                   <th className="py-3 px-gutter-md font-medium">Requested Hardware</th>
-                  <th className="py-3 px-gutter-md font-medium">Tier</th>
+                  <th className="py-3 px-gutter-md font-medium">Currency / Tier</th>
                   <th className="py-3 px-gutter-md font-medium">Status</th>
                   <th className="py-3 px-gutter-lg font-medium text-right">Action</th>
                 </tr>
@@ -442,20 +739,20 @@ export function AdminDashboardView() {
                         <td className="py-3.5 px-gutter-md text-light-on-surface">
                           {quote.summaryText}
                         </td>
-                        <td
-                          className={`py-3.5 px-gutter-md font-mono text-mono-sm whitespace-nowrap ${
-                            quote.tier === 'B2B Dealer'
-                              ? 'text-light-secondary'
-                              : 'text-light-on-surface-variant'
-                          }`}
-                        >
-                          {quote.tier}
+                        <td className="py-3.5 px-gutter-md font-mono text-mono-sm whitespace-nowrap">
+                          <span className="text-light-primary font-semibold">
+                            {quote.currency || 'INR'}
+                          </span>
+                          <span className="text-light-on-surface-variant">
+                            {' '}
+                            · {quote.tier}
+                          </span>
                         </td>
                         <td className="py-3.5 px-gutter-md whitespace-nowrap">
                           <span
                             className={`inline-flex px-2.5 py-1 rounded-full font-mono text-mono-sm ${statusStyle}`}
                           >
-                            {quote.status}
+                            {quote.status === 'Dispatched' ? 'Completed' : quote.status}
                           </span>
                         </td>
                         <td className="py-3.5 px-gutter-lg text-right whitespace-nowrap">
@@ -482,7 +779,7 @@ export function AdminDashboardView() {
                                 onClick={() => void handleAdvanceQuote(quote.id)}
                                 className="px-gutter-md py-1.5 rounded-full border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container transition-colors disabled:opacity-50"
                               >
-                                {busyKey === `quote:${quote.id}` ? 'Saving...' : 'Mark Dispatched'}
+                                {busyKey === `quote:${quote.id}` ? 'Saving...' : 'Mark Completed'}
                               </button>
                             ) : (
                               <button
@@ -505,21 +802,21 @@ export function AdminDashboardView() {
         </section>
       )}
 
-      {/* Add Product Modal */}
+      {/* Unified Add / Edit Product + Attributes & Variant Images Modal */}
       <AnimatePresence>
-        {addModalOpen && (
+        {productModalOpen && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="add-product-title"
+            aria-labelledby="product-modal-title"
           >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
-              onClick={() => setAddModalOpen(false)}
+              onClick={() => setProductModalOpen(false)}
               className="fixed inset-0 bg-light-inverse-surface/60"
             />
             <motion.div
@@ -527,79 +824,256 @@ export function AdminDashboardView() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant max-w-md w-full overflow-hidden shadow-2xl"
+              className="relative z-10 rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
             >
-              <header className="flex items-center justify-between p-gutter-lg border-b border-light-outline-variant">
-                <h2 id="add-product-title" className="font-headline text-title-lg text-light-on-surface">
-                  Add New Hardware SKU
-                </h2>
+              <header className="flex items-center justify-between p-gutter-lg border-b border-light-outline-variant shrink-0">
+                <div>
+                  <h2
+                    id="product-modal-title"
+                    className="font-headline text-title-lg text-light-on-surface"
+                  >
+                    {editingSku
+                      ? `Edit Hardware SKU — ${editingSku}`
+                      : 'Add New Hardware SKU'}
+                  </h2>
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    Configure base details, main image, and attribute variants with per-variant photos.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setAddModalOpen(false)}
+                  onClick={() => setProductModalOpen(false)}
                   aria-label="Close dialog"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </header>
+
               <form
-                onSubmit={handleAddProductSubmit}
-                className="p-gutter-lg flex flex-col gap-gutter-md"
+                onSubmit={handleProductSubmit}
+                className="p-gutter-lg overflow-y-auto flex flex-col gap-gutter-lg"
               >
+                {/* Core Product Fields */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-sm text-light-on-surface">
+                      Product Name
+                    </span>
+                    <input
+                      required
+                      type="text"
+                      value={prodName}
+                      onChange={(e) => setProdName(e.target.value)}
+                      placeholder="e.g., Titan Pull Handle P-600"
+                      className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-sm text-light-on-surface">
+                      SKU Code
+                    </span>
+                    <input
+                      required
+                      disabled={Boolean(editingSku)}
+                      type="text"
+                      value={prodSku}
+                      onChange={(e) => setProdSku(e.target.value)}
+                      placeholder="e.g., DH-P600"
+                      className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface font-mono focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary disabled:opacity-60"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-sm text-light-on-surface">
+                      Category
+                    </span>
+                    <select
+                      value={prodCatSlug}
+                      onChange={(e) => setProdCatSlug(e.target.value)}
+                      className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                    >
+                      {categories.map((cat) => (
+                        <option key={cat.slug} value={cat.slug}>
+                          {cat.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-sm text-light-on-surface">
+                      Base Unit Rate (INR)
+                    </span>
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      value={prodRate}
+                      onChange={(e) => setProdRate(e.target.value)}
+                      placeholder="e.g., 1950"
+                      className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface font-mono tabular-nums focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                    />
+                  </label>
+                </div>
+
                 <label className="flex flex-col gap-gutter-xs">
                   <span className="font-label text-label-sm text-light-on-surface">
-                    Product Name
+                    Product Description
                   </span>
-                  <input
-                    required
-                    type="text"
-                    value={newProdName}
-                    onChange={(e) => setNewProdName(e.target.value)}
-                    placeholder="e.g., Titan Tower Bolt T-120"
+                  <textarea
+                    rows={2}
+                    value={prodDesc}
+                    onChange={(e) => setProdDesc(e.target.value)}
+                    placeholder="Material grade, cycle rating, door/window compatibility..."
                     className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                   />
                 </label>
-                <label className="flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-sm text-light-on-surface">SKU Code</span>
-                  <input
-                    required
-                    type="text"
-                    value={newProdSku}
-                    onChange={(e) => setNewProdSku(e.target.value)}
-                    placeholder="e.g., DH-T120"
-                    className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                  />
-                </label>
-                <label className="flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-sm text-light-on-surface">Category</span>
-                  <select
-                    value={newProdCat}
-                    onChange={(e) =>
-                      setNewProdCat(
-                        e.target.value as 'Door Locks' | 'Window Stays' | 'Hinges & Latches'
-                      )
-                    }
-                    className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                  >
-                    <option value="Door Locks">Door Locks</option>
-                    <option value="Window Stays">Window Stays</option>
-                    <option value="Hinges & Latches">Hinges &amp; Latches</option>
-                  </select>
-                </label>
-                <label className="flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-sm text-light-on-surface">
-                    Base Unit Rate (INR)
-                  </span>
-                  <input
-                    required
-                    type="number"
-                    min={1}
-                    value={newProdRate}
-                    onChange={(e) => setNewProdRate(e.target.value)}
-                    placeholder="e.g., 1950"
-                    className="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 text-body-md text-light-on-surface font-mono tabular-nums focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                  />
-                </label>
+
+                <ImagePickerField
+                  label="Main Product Image"
+                  value={prodImage}
+                  onChange={setProdImage}
+                />
+
+                {/* Product Attributes & Variant Images Builder */}
+                <div className="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-headline text-title-md text-light-on-surface flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-light-primary" aria-hidden="true" />
+                        <span>Product Attributes &amp; Variant Images</span>
+                      </h3>
+                      <p className="font-body text-body-md text-light-on-surface-variant">
+                        Add finishes, sizes, or materials — each variant can have its own photo and price adjustment.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProdAttributes((prev) => [
+                          ...prev,
+                          createBlankAttributeRow(prodImage),
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors whitespace-nowrap"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Add Attribute</span>
+                    </button>
+                  </div>
+
+                  {prodAttributes.length === 0 ? (
+                    <p className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md text-body-md text-light-on-surface-variant text-center">
+                      No custom attribute variants added yet. Click &ldquo;Add Attribute&rdquo; to attach finishes, sizes, and variant photos.
+                    </p>
+                  ) : (
+                    <div className="flex flex-col gap-gutter-sm">
+                      {prodAttributes.map((attr, idx) => (
+                        <div
+                          key={attr.id}
+                          className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-mono-sm text-light-secondary">
+                              VARIANT #{idx + 1}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveAttribute(idx)}
+                              aria-label={`Remove variant ${idx + 1}`}
+                              className="inline-flex items-center gap-1 text-label-sm text-light-on-surface-variant hover:text-light-primary"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Remove</span>
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                            <label className="flex flex-col gap-1">
+                              <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                                Attribute Name
+                              </span>
+                              <input
+                                type="text"
+                                value={attr.attributeName}
+                                onChange={(e) =>
+                                  handleAttributeChange(idx, {
+                                    attributeName: e.target.value,
+                                  })
+                                }
+                                placeholder="Finish / Size"
+                                className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                              />
+                            </label>
+
+                            <label className="flex flex-col gap-1">
+                              <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                                Variant Value
+                              </span>
+                              <input
+                                type="text"
+                                value={attr.attributeValue}
+                                onChange={(e) =>
+                                  handleAttributeChange(idx, {
+                                    attributeValue: e.target.value,
+                                  })
+                                }
+                                placeholder="Satin Brass / 400mm"
+                                className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                              />
+                            </label>
+
+                            <label className="flex flex-col gap-1">
+                              <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                                SKU Suffix
+                              </span>
+                              <input
+                                type="text"
+                                value={attr.skuSuffix ?? ''}
+                                onChange={(e) =>
+                                  handleAttributeChange(idx, {
+                                    skuSuffix: e.target.value,
+                                  })
+                                }
+                                placeholder="SB / 400"
+                                className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 font-mono text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                              />
+                            </label>
+
+                            <label className="flex flex-col gap-1">
+                              <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                                Price Delta (₹)
+                              </span>
+                              <input
+                                type="number"
+                                value={attr.priceDeltaInr ?? 0}
+                                onChange={(e) =>
+                                  handleAttributeChange(idx, {
+                                    priceDeltaInr: Number(e.target.value) || 0,
+                                  })
+                                }
+                                placeholder="0"
+                                className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1.5 font-mono text-body-md text-light-on-surface tabular-nums focus:outline-none focus:border-light-primary"
+                              />
+                            </label>
+                          </div>
+
+                          <ImagePickerField
+                            compact
+                            label="Variant Image"
+                            value={attr.variantImage}
+                            onChange={(nextImg) =>
+                              handleAttributeChange(idx, { variantImage: nextImg })
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 {modalError && (
                   <p
                     role="alert"
@@ -608,12 +1082,13 @@ export function AdminDashboardView() {
                     {modalError}
                   </p>
                 )}
-                <div className="flex justify-end gap-gutter-sm pt-gutter-sm">
+
+                <div className="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
                   <button
                     type="button"
                     onClick={() => {
                       setModalError(null);
-                      setAddModalOpen(false);
+                      setProductModalOpen(false);
                     }}
                     className="px-gutter-lg py-2 rounded-full border border-light-outline-variant font-label text-label-lg"
                   >
@@ -624,7 +1099,11 @@ export function AdminDashboardView() {
                     disabled={savingProduct}
                     className="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60"
                   >
-                    {savingProduct ? 'Saving...' : 'Save SKU'}
+                    {savingProduct
+                      ? 'Saving...'
+                      : editingSku
+                      ? 'Save Changes'
+                      : 'Save SKU'}
                   </button>
                 </div>
               </form>

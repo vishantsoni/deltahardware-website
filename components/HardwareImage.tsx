@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { Package } from 'lucide-react';
 
 interface HardwareImageProps {
@@ -23,11 +22,11 @@ export function HardwareImage({
   width,
   height,
   priority = false,
-  sizes = '(max-width: 768px) 100vw, 50vw',
 }: HardwareImageProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const isBroken = !src || failedSrc === src;
 
-  if (hasError || !src) {
+  if (isBroken) {
     return (
       <div
         className={`flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-light-surface-container to-light-surface-container-high text-light-on-surface-variant p-4 text-center ${
@@ -40,31 +39,22 @@ export function HardwareImage({
     );
   }
 
-  if (fill) {
-    return (
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes={sizes}
-        priority={priority}
-        referrerPolicy="no-referrer"
-        onError={() => setHasError(true)}
-        className={className}
-      />
-    );
-  }
-
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={src}
       alt={alt}
-      width={width ?? 800}
-      height={height ?? 600}
-      priority={priority}
+      width={fill ? undefined : width ?? 800}
+      height={fill ? undefined : height ?? 600}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
+      onError={() => setFailedSrc(src)}
+      className={
+        fill
+          ? `absolute inset-0 w-full h-full ${className}`
+          : className
+      }
     />
   );
 }

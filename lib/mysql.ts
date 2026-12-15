@@ -1,5 +1,7 @@
 import mysql from 'mysql2/promise';
 import {
+  BRAND_IMAGES,
+  INITIAL_CATEGORIES,
   INITIAL_DEALERS,
   INITIAL_PRODUCTS,
   INITIAL_QUOTES,
@@ -31,6 +33,18 @@ export function getMysqlPool(): mysql.Pool {
   return globalThis.__deltaMysqlPool;
 }
 
+async function safeAlter(pool: mysql.Pool, sql: string): Promise<void> {
+  try {
+    await pool.execute(sql);
+  } catch (err) {
+    const code = (err as { errno?: number; code?: string })?.errno;
+    // 1060 = Duplicate column name; ignore idempotent schema migrations
+    if (code !== 1060) {
+      console.warn('MySQL schema migration notice:', (err as Error)?.message);
+    }
+  }
+}
+
 async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
   await pool.execute(`
     CREATE TABLE IF NOT EXISTS admin_users (
@@ -44,18 +58,28 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
   `);
 
   await pool.execute(`
+    CREATE TABLE IF NOT EXISTS categories (
+      slug VARCHAR(80) NOT NULL PRIMARY KEY,
+      label VARCHAR(120) NOT NULL UNIQUE,
+      description VARCHAR(255) NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  await pool.execute(`
     CREATE TABLE IF NOT EXISTS products (
       sku VARCHAR(64) NOT NULL PRIMARY KEY,
       name VARCHAR(200) NOT NULL,
-      category ENUM('locks', 'stays', 'hinges') NOT NULL,
-      category_label VARCHAR(80) NOT NULL,
+      category VARCHAR(80) NOT NULL,
+      category_label VARCHAR(120) NOT NULL,
       subtitle_tag VARCHAR(160) NOT NULL,
       badge_text VARCHAR(60) NULL,
       description TEXT NOT NULL,
-      image TEXT NOT NULL,
+      image MEDIUMTEXT NOT NULL,
       gallery_images_json JSON NULL,
       finishes_json JSON NOT NULL,
       default_finish VARCHAR(60) NOT NULL,
+      attributes_json JSON NULL,
       quick_spec VARCHAR(255) NOT NULL,
       footer_meta VARCHAR(100) NOT NULL,
       sizes_json JSON NOT NULL,
@@ -84,6 +108,9 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
       summary_text TEXT NOT NULL,
       status ENUM('Pending', 'Quoted', 'Dispatched') NOT NULL DEFAULT 'Pending',
       notes TEXT NOT NULL,
+      currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+      exchange_rate DECIMAL(12,4) NOT NULL DEFAULT 1.0000,
+      tax_rate DECIMAL(5,2) NOT NULL DEFAULT 18.00,
       created_at VARCHAR(32) NOT NULL,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
@@ -99,7 +126,7 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
       finish VARCHAR(80) NOT NULL,
       qty INT NOT NULL DEFAULT 1,
       unit_rate INT NOT NULL DEFAULT 1000,
-      image TEXT NOT NULL,
+      image MEDIUMTEXT NOT NULL,
       CONSTRAINT fk_quote_line_items_quote
         FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
@@ -118,6 +145,30 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
 
+  // Idempotent upgrades for existing databases created before categories / variants / currency
+  await safeAlter(pool, 'ALTER TABLE products MODIFY COLUMN category VARCHAR(80) NOT NULL');
+  await safeAlter(pool, 'ALTER TABLE products MODIFY COLUMN category_label VARCHAR(120) NOT NULL');
+  await safeAlter(pool, 'ALTER TABLE products MODIFY COLUMN image MEDIUMTEXT NOT NULL');
+  await safeAlter(pool, 'ALTER TABLE products ADD COLUMN attributes_json JSON NULL');
+  await safeAlter(pool, 'ALTER TABLE quote_line_items MODIFY COLUMN image MEDIUMTEXT NOT NULL');
+  await safeAlter(pool, "ALTER TABLE quotes ADD COLUMN currency VARCHAR(10) NOT NULL DEFAULT 'INR'");
+  await safeAlter(pool, 'ALTER TABLE quotes ADD COLUMN exchange_rate DECIMAL(12,4) NOT NULL DEFAULT 1.0000');
+  await safeAlter(pool, 'ALTER TABLE quotes ADD COLUMN tax_rate DECIMAL(5,2) NOT NULL DEFAULT 18.00');
+
+  // Seed initial categories if empty
+  const [catRows] = await pool.execute<mysql.RowDataPacket[]>(
+    'SELECT COUNT(*) AS cnt FROM categories'
+  );
+  if (Number(catRows[0]?.cnt ?? 0) === 0) {
+    for (const cat of INITIAL_CATEGORIES) {
+      await pool.execute(
+        'INSERT IGNORE INTO categories (slug, label, description) VALUES (?, ?, ?)',
+        [cat.slug, cat.label, cat.description ?? null]
+      );
+    }
+  }
+
+  // Seed initial products if empty, or repair expired remote Stitch image URLs
   const [prodRows] = await pool.execute<mysql.RowDataPacket[]>(
     'SELECT COUNT(*) AS cnt FROM products'
   );
@@ -127,9 +178,9 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
         `INSERT INTO products (
           sku, name, category, category_label, subtitle_tag, badge_text,
           description, image, gallery_images_json, finishes_json, default_finish,
-          quick_spec, footer_meta, sizes_json, unit_rate_inr, stock_status,
+          attributes_json, quick_spec, footer_meta, sizes_json, unit_rate_inr, stock_status,
           show_in_catalogue_grid, mechanical_specs_json, durability_specs_json, cutout_notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           prod.sku,
           prod.name,
@@ -142,6 +193,7 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
           JSON.stringify(prod.galleryImages ?? []),
           JSON.stringify(prod.finishes),
           prod.defaultFinish,
+          JSON.stringify(prod.attributes ?? []),
           prod.quickSpec,
           prod.footerMeta,
           JSON.stringify(prod.sizes),
@@ -154,6 +206,27 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
         ]
       );
     }
+  } else {
+    // Migrate any expired lh3.googleusercontent.com/aida/ image URLs to permanent local assets
+    for (const prod of INITIAL_PRODUCTS) {
+      await pool.execute(
+        `UPDATE products
+         SET image = ?, gallery_images_json = ?, attributes_json = COALESCE(attributes_json, ?)
+         WHERE sku = ? AND image LIKE 'https://lh3.googleusercontent.com/%'`,
+        [
+          prod.image,
+          JSON.stringify(prod.galleryImages ?? []),
+          JSON.stringify(prod.attributes ?? []),
+          prod.sku,
+        ]
+      );
+    }
+    await pool.execute(
+      `UPDATE quote_line_items
+       SET image = ?
+       WHERE image LIKE 'https://lh3.googleusercontent.com/%'`,
+      [BRAND_IMAGES.heroMortiseLock]
+    );
   }
 
   const [quoteRows] = await pool.execute<mysql.RowDataPacket[]>(
@@ -164,8 +237,9 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
       await pool.execute(
         `INSERT INTO quotes (
           id, customer_name, contact_name, contact_info, tier, tier_detail,
-          gstin, delivery_target, delivery_eta, summary_text, status, notes, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          gstin, delivery_target, delivery_eta, summary_text, status, notes,
+          currency, exchange_rate, tax_rate, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           q.id,
           q.customerName,
@@ -179,6 +253,9 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
           q.summaryText,
           q.status,
           q.notes,
+          q.currency,
+          q.exchangeRate,
+          q.taxRate,
           q.createdAt,
         ]
       );

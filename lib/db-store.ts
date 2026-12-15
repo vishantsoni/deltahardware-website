@@ -2,18 +2,24 @@ import crypto from 'node:crypto';
 import type mysql from 'mysql2/promise';
 import {
   BRAND_IMAGES,
+  CURRENCY_OPTIONS,
   DealerPartner,
   DealerStatus,
   DealerTier,
   FinishName,
+  HardwareCategory,
   HardwareProduct,
+  INITIAL_CATEGORIES,
   INITIAL_DEALERS,
   INITIAL_PRODUCTS,
   INITIAL_QUOTES,
+  ProductAttributeVariant,
   ProductCategory,
+  QuoteCurrencyCode,
   QuoteLineItem,
   QuoteRequestRecord,
   QuoteStatus,
+  slugifyCategory,
   StockStatus,
 } from '@/lib/hardware-data';
 import { ensureMysqlReady, isMysqlConfigured } from '@/lib/mysql';
@@ -27,6 +33,7 @@ export interface AdminUserRecord {
 }
 
 interface MemoryStore {
+  categories: HardwareCategory[];
   products: HardwareProduct[];
   quotes: QuoteRequestRecord[];
   dealers: DealerPartner[];
@@ -40,6 +47,7 @@ declare global {
 function getMemoryStore(): MemoryStore {
   if (!globalThis.__deltaMemoryStore) {
     globalThis.__deltaMemoryStore = {
+      categories: structuredClone(INITIAL_CATEGORIES),
       products: structuredClone(INITIAL_PRODUCTS),
       quotes: structuredClone(INITIAL_QUOTES),
       dealers: structuredClone(INITIAL_DEALERS),
@@ -61,22 +69,74 @@ function parseJsonColumn<T>(val: unknown, fallback: T): T {
   return val as T;
 }
 
+export function sanitizeImageValue(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/assets/')) return trimmed.slice(0, 500);
+  if (trimmed.startsWith('https://')) return trimmed.slice(0, 500);
+  if (
+    /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed) &&
+    trimmed.length <= 750_000
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+export function sanitizeAttributes(
+  raw: unknown,
+  fallbackImage: string
+): ProductAttributeVariant[] {
+  if (!Array.isArray(raw)) return [];
+  const cleaned: ProductAttributeVariant[] = [];
+  for (const item of raw.slice(0, 30)) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const attributeName =
+      typeof obj.attributeName === 'string' ? obj.attributeName.trim().slice(0, 80) : '';
+    const attributeValue =
+      typeof obj.attributeValue === 'string' ? obj.attributeValue.trim().slice(0, 120) : '';
+    if (!attributeName || !attributeValue) continue;
+    const variantImage = sanitizeImageValue(obj.variantImage, fallbackImage);
+    const id =
+      typeof obj.id === 'string' && obj.id.trim()
+        ? obj.id.trim().slice(0, 64)
+        : `attr-${crypto.randomBytes(4).toString('hex')}`;
+    const skuSuffix =
+      typeof obj.skuSuffix === 'string' ? obj.skuSuffix.trim().slice(0, 24) : undefined;
+    const priceDelta = Number(obj.priceDeltaInr);
+    cleaned.push({
+      id,
+      attributeName,
+      attributeValue,
+      variantImage,
+      skuSuffix: skuSuffix || undefined,
+      priceDeltaInr: Number.isFinite(priceDelta) ? Math.round(priceDelta) : 0,
+    });
+  }
+  return cleaned;
+}
+
 function mapProductRow(row: mysql.RowDataPacket): HardwareProduct {
+  const image = String(row.image);
+  const attributes = parseJsonColumn<ProductAttributeVariant[]>(row.attributes_json, []);
   return {
     sku: String(row.sku),
     name: String(row.name),
-    category: row.category as ProductCategory,
+    category: String(row.category) as ProductCategory,
     categoryLabel: String(row.category_label),
     subtitleTag: String(row.subtitle_tag),
     badgeText: row.badge_text ? String(row.badge_text) : undefined,
     description: String(row.description),
-    image: String(row.image),
+    image,
     galleryImages: parseJsonColumn<{ src: string; alt: string }[]>(
       row.gallery_images_json,
       []
     ),
     finishes: parseJsonColumn<FinishName[]>(row.finishes_json, ['Matte Black']),
     defaultFinish: String(row.default_finish) as FinishName,
+    attributes: Array.isArray(attributes) ? attributes : [],
     quickSpec: String(row.quick_spec),
     footerMeta: String(row.footer_meta),
     sizes: parseJsonColumn<string[]>(row.sizes_json, ['Standard Spec']),
@@ -95,6 +155,98 @@ function mapProductRow(row: mysql.RowDataPacket): HardwareProduct {
   };
 }
 
+// ─── Categories ──────────────────────────────────────────────────────────────
+
+export async function listCategories(): Promise<HardwareCategory[]> {
+  if (!isMysqlConfigured()) {
+    return getMemoryStore().categories;
+  }
+  try {
+    const pool = await ensureMysqlReady();
+    const [rows] = await pool.execute<mysql.RowDataPacket[]>(
+      'SELECT slug, label, description FROM categories ORDER BY created_at ASC, label ASC'
+    );
+    return rows.map((row) => ({
+      slug: String(row.slug),
+      label: String(row.label),
+      description: row.description ? String(row.description) : undefined,
+    }));
+  } catch (error) {
+    console.error('MySQL listCategories error:', error);
+    throw new Error('Failed to load categories', { cause: error });
+  }
+}
+
+export async function createCategory(input: {
+  label: string;
+  description?: string;
+}): Promise<HardwareCategory> {
+  const cleanLabel = input.label.trim().slice(0, 120);
+  const slug = slugifyCategory(cleanLabel);
+  if (!slug) {
+    throw new Error('INVALID_CATEGORY');
+  }
+  const cleanDesc = input.description?.trim().slice(0, 255) || undefined;
+  const record: HardwareCategory = {
+    slug,
+    label: cleanLabel,
+    description: cleanDesc,
+  };
+
+  if (!isMysqlConfigured()) {
+    const store = getMemoryStore();
+    if (
+      store.categories.some(
+        (c) => c.slug === slug || c.label.toLowerCase() === cleanLabel.toLowerCase()
+      )
+    ) {
+      throw new Error('CATEGORY_EXISTS');
+    }
+    store.categories = [...store.categories, record];
+    return record;
+  }
+
+  try {
+    const pool = await ensureMysqlReady();
+    await pool.execute(
+      'INSERT INTO categories (slug, label, description) VALUES (?, ?, ?)',
+      [record.slug, record.label, record.description ?? null]
+    );
+    return record;
+  } catch (error) {
+    const errCode = (error as { code?: string })?.code;
+    if (errCode === 'ER_DUP_ENTRY') {
+      throw new Error('CATEGORY_EXISTS');
+    }
+    console.error('MySQL createCategory error:', error);
+    throw new Error('Failed to create category', { cause: error });
+  }
+}
+
+export async function deleteCategoryBySlug(slug: string): Promise<boolean> {
+  const cleanSlug = slug.trim().toLowerCase();
+  if (!isMysqlConfigured()) {
+    const store = getMemoryStore();
+    const prev = store.categories.length;
+    store.categories = store.categories.filter((c) => c.slug !== cleanSlug);
+    return store.categories.length < prev;
+  }
+
+  try {
+    const pool = await ensureMysqlReady();
+    const [res] = await pool.execute<mysql.ResultSetHeader>(
+      'DELETE FROM categories WHERE slug = ?',
+      [cleanSlug]
+    );
+    return res.affectedRows > 0;
+  } catch (error) {
+    console.error('MySQL deleteCategoryBySlug error:', error);
+    throw new Error('Failed to delete category', { cause: error });
+  }
+}
+
+// ─── Products ────────────────────────────────────────────────────────────────
+
 export async function listProducts(): Promise<HardwareProduct[]> {
   if (!isMysqlConfigured()) {
     return getMemoryStore().products;
@@ -111,59 +263,116 @@ export async function listProducts(): Promise<HardwareProduct[]> {
   }
 }
 
-export async function createProduct(input: {
-  name: string;
-  sku: string;
-  categoryLabel: 'Door Locks' | 'Window Stays' | 'Hinges & Latches';
-  unitRateInr?: number;
-  description?: string;
-}): Promise<HardwareProduct> {
-  const categoryMap: Record<
-    'Door Locks' | 'Window Stays' | 'Hinges & Latches',
-    { category: ProductCategory; image: string; quickSpec: string; rate: number }
-  > = {
-    'Door Locks': {
-      category: 'locks',
-      image: BRAND_IMAGES.prodMortiseHandle,
-      quickSpec: 'Case: 85mm · Door: 35–55mm · MOQ: 5 sets',
-      rate: 1950,
-    },
-    'Window Stays': {
-      category: 'stays',
+function defaultMetaForCategory(categorySlug: string): {
+  image: string;
+  quickSpec: string;
+  rate: number;
+} {
+  if (categorySlug === 'stays') {
+    return {
       image: BRAND_IMAGES.prodWindowStay,
       quickSpec: 'Track: 300mm · Load: 28kg · MOQ: 10 pairs',
       rate: 480,
-    },
-    'Hinges & Latches': {
-      category: 'hinges',
+    };
+  }
+  if (categorySlug === 'hinges') {
+    return {
       image: BRAND_IMAGES.prodConcealedHinge,
       quickSpec: 'Load: 80kg/pair · 304 Stainless · MOQ: 6 pcs',
       rate: 1200,
-    },
+    };
+  }
+  return {
+    image: BRAND_IMAGES.prodMortiseHandle,
+    quickSpec: 'Case: 85mm · Door: 35–55mm · MOQ: 5 sets',
+    rate: 1950,
   };
+}
 
-  const meta = categoryMap[input.categoryLabel];
+export async function createProduct(input: {
+  name: string;
+  sku: string;
+  category?: string;
+  categoryLabel: string;
+  unitRateInr?: number;
+  description?: string;
+  image?: string;
+  attributes?: ProductAttributeVariant[];
+}): Promise<HardwareProduct> {
+  const cleanLabel = input.categoryLabel.trim().slice(0, 120);
+  const categorySlug = (input.category?.trim() || slugifyCategory(cleanLabel) || 'locks').slice(
+    0,
+    80
+  );
+  const meta = defaultMetaForCategory(categorySlug);
   const cleanSku = input.sku.trim().toUpperCase();
   const cleanName = input.name.trim();
+  const mainImage = sanitizeImageValue(input.image, meta.image);
   const finishes: FinishName[] = ['Matte Black', 'Satin Brass', 'Brushed Nickel'];
+
+  const sanitizedAttributes = sanitizeAttributes(input.attributes, mainImage);
+  const attributes: ProductAttributeVariant[] =
+    sanitizedAttributes.length > 0
+      ? sanitizedAttributes
+      : [
+          {
+            id: `${cleanSku.toLowerCase()}-mb`,
+            attributeName: 'Finish',
+            attributeValue: 'Matte Black',
+            variantImage: mainImage,
+            skuSuffix: 'MB',
+            priceDeltaInr: 0,
+          },
+          {
+            id: `${cleanSku.toLowerCase()}-sb`,
+            attributeName: 'Finish',
+            attributeValue: 'Satin Brass',
+            variantImage: BRAND_IMAGES.prodConcealedHinge,
+            skuSuffix: 'SB',
+            priceDeltaInr: 120,
+          },
+          {
+            id: `${cleanSku.toLowerCase()}-bn`,
+            attributeName: 'Finish',
+            attributeValue: 'Brushed Nickel',
+            variantImage: BRAND_IMAGES.aboutFinishes,
+            skuSuffix: 'BN',
+            priceDeltaInr: 60,
+          },
+        ];
+
+  const gallerySet = new Map<string, { src: string; alt: string }>();
+  gallerySet.set(mainImage, { src: mainImage, alt: cleanName });
+  for (const attr of attributes) {
+    if (!gallerySet.has(attr.variantImage)) {
+      gallerySet.set(attr.variantImage, {
+        src: attr.variantImage,
+        alt: `${cleanName} — ${attr.attributeValue}`,
+      });
+    }
+  }
+  if (gallerySet.size < 2) {
+    gallerySet.set(BRAND_IMAGES.aboutFinishes, {
+      src: BRAND_IMAGES.aboutFinishes,
+      alt: 'Matched PVD finishes',
+    });
+  }
 
   const product: HardwareProduct = {
     sku: cleanSku,
     name: cleanName,
-    category: meta.category,
-    categoryLabel: input.categoryLabel,
+    category: categorySlug,
+    categoryLabel: cleanLabel,
     subtitleTag: `${cleanSku} · ARCHITECTURAL GRADE`,
     badgeText: 'NEW SKU',
     description:
       input.description?.trim() ||
-      `Precision-engineered ${input.categoryLabel.toLowerCase()} unit calibrated in matched PVD finishes for residential and commercial openings.`,
-    image: meta.image,
-    galleryImages: [
-      { src: meta.image, alt: cleanName },
-      { src: BRAND_IMAGES.aboutFinishes, alt: 'Matched PVD finishes' },
-    ],
+      `Precision-engineered ${cleanLabel.toLowerCase()} unit calibrated in matched PVD finishes for global architectural openings.`,
+    image: mainImage,
+    galleryImages: Array.from(gallerySet.values()),
     finishes,
     defaultFinish: 'Matte Black',
+    attributes,
     quickSpec: meta.quickSpec,
     footerMeta: '5-Yr Warranty',
     sizes: ['Standard Spec', 'Heavy Duty'],
@@ -173,14 +382,14 @@ export async function createProduct(input: {
     mechanicalSpecs: [
       { label: 'Base Material', value: '304 Stainless / Forged Brass' },
       { label: 'SKU Reference', value: cleanSku },
-      { label: 'Category', value: input.categoryLabel },
+      { label: 'Category', value: cleanLabel },
       { label: 'Quality Standard', value: 'ANSI / ASTM B117 Tested' },
     ],
     durabilitySpecs: [
       { label: 'Coating Process', value: 'Vacuum PVD Electroplate' },
       { label: 'Salt-Spray Rating', value: '500 Hours (ASTM B117)' },
       { label: 'Warranty', value: '5-Year Mechanical Replacement' },
-      { label: 'Dispatch Lead', value: '48 Hours Ready Stock' },
+      { label: 'Origin & Export', value: 'Made in India · Export Ready' },
     ],
     cutoutNotes:
       'Standard architectural mounting template and stainless fasteners supplied inside each box.',
@@ -201,9 +410,9 @@ export async function createProduct(input: {
       `INSERT INTO products (
         sku, name, category, category_label, subtitle_tag, badge_text,
         description, image, gallery_images_json, finishes_json, default_finish,
-        quick_spec, footer_meta, sizes_json, unit_rate_inr, stock_status,
+        attributes_json, quick_spec, footer_meta, sizes_json, unit_rate_inr, stock_status,
         show_in_catalogue_grid, mechanical_specs_json, durability_specs_json, cutout_notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.sku,
         product.name,
@@ -216,6 +425,7 @@ export async function createProduct(input: {
         JSON.stringify(product.galleryImages ?? []),
         JSON.stringify(product.finishes),
         product.defaultFinish,
+        JSON.stringify(product.attributes),
         product.quickSpec,
         product.footerMeta,
         JSON.stringify(product.sizes),
@@ -235,6 +445,128 @@ export async function createProduct(input: {
     }
     console.error('MySQL createProduct error:', error);
     throw new Error('Failed to create product', { cause: error });
+  }
+}
+
+export async function updateProductBySku(
+  sku: string,
+  updates: {
+    name?: string;
+    category?: string;
+    categoryLabel?: string;
+    description?: string;
+    unitRateInr?: number;
+    image?: string;
+    attributes?: ProductAttributeVariant[];
+  }
+): Promise<HardwareProduct | null> {
+  const cleanSku = sku.trim().toUpperCase();
+
+  if (!isMysqlConfigured()) {
+    const store = getMemoryStore();
+    const target = store.products.find((p) => p.sku.toUpperCase() === cleanSku);
+    if (!target) return null;
+    if (updates.name) target.name = updates.name.trim().slice(0, 200);
+    if (updates.categoryLabel) {
+      target.categoryLabel = updates.categoryLabel.trim().slice(0, 120);
+      target.category =
+        updates.category?.trim() || slugifyCategory(target.categoryLabel) || target.category;
+    }
+    if (typeof updates.description === 'string' && updates.description.trim()) {
+      target.description = updates.description.trim().slice(0, 1500);
+    }
+    if (typeof updates.unitRateInr === 'number' && updates.unitRateInr > 0) {
+      target.unitRateInr = Math.round(updates.unitRateInr);
+    }
+    if (updates.image) {
+      target.image = sanitizeImageValue(updates.image, target.image);
+    }
+    if (Array.isArray(updates.attributes)) {
+      target.attributes = sanitizeAttributes(updates.attributes, target.image);
+      const galleryMap = new Map<string, { src: string; alt: string }>();
+      galleryMap.set(target.image, { src: target.image, alt: target.name });
+      for (const attr of target.attributes) {
+        if (!galleryMap.has(attr.variantImage)) {
+          galleryMap.set(attr.variantImage, {
+            src: attr.variantImage,
+            alt: `${target.name} — ${attr.attributeValue}`,
+          });
+        }
+      }
+      target.galleryImages = Array.from(galleryMap.values());
+    }
+    return { ...target };
+  }
+
+  try {
+    const pool = await ensureMysqlReady();
+    const [rows] = await pool.execute<mysql.RowDataPacket[]>(
+      'SELECT * FROM products WHERE sku = ?',
+      [cleanSku]
+    );
+    if (rows.length === 0) return null;
+    const current = mapProductRow(rows[0]);
+
+    const nextName = updates.name ? updates.name.trim().slice(0, 200) : current.name;
+    const nextCategoryLabel = updates.categoryLabel
+      ? updates.categoryLabel.trim().slice(0, 120)
+      : current.categoryLabel;
+    const nextCategory = updates.categoryLabel
+      ? updates.category?.trim() || slugifyCategory(nextCategoryLabel) || current.category
+      : current.category;
+    const nextDescription =
+      typeof updates.description === 'string' && updates.description.trim()
+        ? updates.description.trim().slice(0, 1500)
+        : current.description;
+    const nextRate =
+      typeof updates.unitRateInr === 'number' && updates.unitRateInr > 0
+        ? Math.round(updates.unitRateInr)
+        : current.unitRateInr;
+    const nextImage = updates.image
+      ? sanitizeImageValue(updates.image, current.image)
+      : current.image;
+    const nextAttributes = Array.isArray(updates.attributes)
+      ? sanitizeAttributes(updates.attributes, nextImage)
+      : current.attributes;
+
+    const galleryMap = new Map<string, { src: string; alt: string }>();
+    galleryMap.set(nextImage, { src: nextImage, alt: nextName });
+    for (const attr of nextAttributes) {
+      if (!galleryMap.has(attr.variantImage)) {
+        galleryMap.set(attr.variantImage, {
+          src: attr.variantImage,
+          alt: `${nextName} — ${attr.attributeValue}`,
+        });
+      }
+    }
+    const nextGallery = Array.from(galleryMap.values());
+
+    await pool.execute(
+      `UPDATE products
+       SET name = ?, category = ?, category_label = ?, description = ?,
+           unit_rate_inr = ?, image = ?, gallery_images_json = ?, attributes_json = ?
+       WHERE sku = ?`,
+      [
+        nextName,
+        nextCategory,
+        nextCategoryLabel,
+        nextDescription,
+        nextRate,
+        nextImage,
+        JSON.stringify(nextGallery),
+        JSON.stringify(nextAttributes),
+        cleanSku,
+      ]
+    );
+
+    const [updatedRows] = await pool.execute<mysql.RowDataPacket[]>(
+      'SELECT * FROM products WHERE sku = ?',
+      [cleanSku]
+    );
+    return updatedRows[0] ? mapProductRow(updatedRows[0]) : null;
+  } catch (error) {
+    console.error('MySQL updateProductBySku error:', error);
+    throw new Error('Failed to update product', { cause: error });
   }
 }
 
@@ -294,6 +626,15 @@ export async function deleteProductBySku(sku: string): Promise<boolean> {
   }
 }
 
+// ─── Quotes ──────────────────────────────────────────────────────────────────
+
+function normalizeCurrencyCode(raw: unknown): QuoteCurrencyCode {
+  if (typeof raw === 'string' && raw in CURRENCY_OPTIONS) {
+    return raw as QuoteCurrencyCode;
+  }
+  return 'INR';
+}
+
 export async function listQuotes(): Promise<QuoteRequestRecord[]> {
   if (!isMysqlConfigured()) {
     return getMemoryStore().quotes;
@@ -324,22 +665,33 @@ export async function listQuotes(): Promise<QuoteRequestRecord[]> {
       linesByQuote.set(qid, list);
     }
 
-    return quoteRows.map((row) => ({
-      id: String(row.id),
-      customerName: String(row.customer_name),
-      contactName: String(row.contact_name),
-      contactInfo: String(row.contact_info),
-      tier: row.tier as QuoteRequestRecord['tier'],
-      tierDetail: String(row.tier_detail),
-      gstin: row.gstin ? String(row.gstin) : undefined,
-      deliveryTarget: String(row.delivery_target),
-      deliveryEta: String(row.delivery_eta),
-      summaryText: String(row.summary_text),
-      status: row.status as QuoteStatus,
-      notes: String(row.notes),
-      createdAt: String(row.created_at),
-      lineItems: linesByQuote.get(String(row.id)) ?? [],
-    }));
+    return quoteRows.map((row) => {
+      const currency = normalizeCurrencyCode(row.currency);
+      const exchangeRate = Number(row.exchange_rate);
+      const taxRate = Number(row.tax_rate);
+      return {
+        id: String(row.id),
+        customerName: String(row.customer_name),
+        contactName: String(row.contact_name),
+        contactInfo: String(row.contact_info),
+        tier: row.tier as QuoteRequestRecord['tier'],
+        tierDetail: String(row.tier_detail),
+        gstin: row.gstin ? String(row.gstin) : undefined,
+        deliveryTarget: String(row.delivery_target),
+        deliveryEta: String(row.delivery_eta),
+        summaryText: String(row.summary_text),
+        status: row.status as QuoteStatus,
+        notes: String(row.notes),
+        currency,
+        exchangeRate:
+          Number.isFinite(exchangeRate) && exchangeRate > 0
+            ? exchangeRate
+            : CURRENCY_OPTIONS[currency].defaultInrPerUnit,
+        taxRate: Number.isFinite(taxRate) && taxRate >= 0 ? taxRate : 18,
+        createdAt: String(row.created_at),
+        lineItems: linesByQuote.get(String(row.id)) ?? [],
+      };
+    });
   } catch (error) {
     console.error('MySQL listQuotes error:', error);
     throw new Error('Failed to load quotes', { cause: error });
@@ -381,14 +733,18 @@ export async function createQuoteRequest(input: {
     rawItems.length > 0
       ? rawItems.map((tray) => {
           const matched = allProducts.find((p) => p.sku === tray.sku);
+          const matchedVariant = matched?.attributes.find(
+            (a) => a.attributeValue.toLowerCase() === tray.finish.toLowerCase()
+          );
           return {
             sku: tray.sku.slice(0, 64),
             name: tray.name.slice(0, 200),
             specLabel: `${tray.sku.slice(0, 64)} · ${matched?.sizes[0] ?? 'Standard Spec'}`,
             finish: tray.finish.slice(0, 80),
             qty: Math.max(1, Math.min(100000, Math.round(tray.qty))),
-            unitRate: matched?.unitRateInr ?? 1450,
-            image: matched?.image ?? BRAND_IMAGES.heroMortiseLock,
+            unitRate:
+              (matched?.unitRateInr ?? 1450) + (matchedVariant?.priceDeltaInr ?? 0),
+            image: matchedVariant?.variantImage ?? matched?.image ?? BRAND_IMAGES.heroMortiseLock,
           };
         })
       : [
@@ -424,14 +780,17 @@ export async function createQuoteRequest(input: {
     tier,
     tierDetail,
     deliveryTarget:
-      rawItems.length > 0 ? 'India Pan-Region Dispatch' : 'Client Site Address Pending',
+      rawItems.length > 0 ? 'Export & Wholesale Inquiry' : 'Direct Quotation Inquiry',
     deliveryEta:
-      rawItems.length > 0 ? '48-Hour Carton Dispatch' : '4-Hour Quotation Turnaround',
+      rawItems.length > 0 ? 'Itemized Quotation' : 'Custom Hardware Schedule',
     summaryText: summaryText.slice(0, 1000),
     status: 'Pending',
     notes:
       input.requirement?.trim().slice(0, 1000) ||
       'Submitted via Storefront Quote Tray.',
+    currency: 'INR',
+    exchangeRate: 1,
+    taxRate: 18,
     lineItems,
     createdAt: new Date().toISOString().slice(0, 10),
   };
@@ -450,8 +809,9 @@ export async function createQuoteRequest(input: {
       await conn.execute(
         `INSERT INTO quotes (
           id, customer_name, contact_name, contact_info, tier, tier_detail,
-          gstin, delivery_target, delivery_eta, summary_text, status, notes, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          gstin, delivery_target, delivery_eta, summary_text, status, notes,
+          currency, exchange_rate, tax_rate, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           newQuote.id,
           newQuote.customerName,
@@ -465,6 +825,9 @@ export async function createQuoteRequest(input: {
           newQuote.summaryText,
           newQuote.status,
           newQuote.notes,
+          newQuote.currency,
+          newQuote.exchangeRate,
+          newQuote.taxRate,
           newQuote.createdAt,
         ]
       );
@@ -504,6 +867,9 @@ export async function updateQuote(
   updates: {
     status?: QuoteStatus;
     notes?: string;
+    currency?: QuoteCurrencyCode;
+    exchangeRate?: number;
+    taxRate?: number;
     lineItems?: QuoteLineItem[];
   }
 ): Promise<QuoteRequestRecord | null> {
@@ -515,8 +881,15 @@ export async function updateQuote(
     if (!target) return null;
     if (updates.status) target.status = updates.status;
     if (typeof updates.notes === 'string') target.notes = updates.notes;
+    if (updates.currency) target.currency = updates.currency;
+    if (typeof updates.exchangeRate === 'number' && updates.exchangeRate > 0) {
+      target.exchangeRate = updates.exchangeRate;
+    }
+    if (typeof updates.taxRate === 'number' && updates.taxRate >= 0) {
+      target.taxRate = updates.taxRate;
+    }
     if (Array.isArray(updates.lineItems)) target.lineItems = updates.lineItems;
-    return target;
+    return { ...target };
   }
 
   try {
@@ -538,12 +911,22 @@ export async function updateQuote(
         typeof updates.notes === 'string'
           ? updates.notes.slice(0, 2000)
           : String(existingRows[0].notes);
+      const nextCurrency =
+        updates.currency ?? normalizeCurrencyCode(existingRows[0].currency);
+      const nextExchangeRate =
+        typeof updates.exchangeRate === 'number' && updates.exchangeRate > 0
+          ? Number(updates.exchangeRate.toFixed(4))
+          : Number(existingRows[0].exchange_rate) ||
+            CURRENCY_OPTIONS[nextCurrency].defaultInrPerUnit;
+      const nextTaxRate =
+        typeof updates.taxRate === 'number' && updates.taxRate >= 0 && updates.taxRate <= 50
+          ? Number(updates.taxRate.toFixed(2))
+          : Number(existingRows[0].tax_rate ?? 18);
 
-      await conn.execute('UPDATE quotes SET status = ?, notes = ? WHERE id = ?', [
-        nextStatus,
-        nextNotes,
-        cleanId,
-      ]);
+      await conn.execute(
+        'UPDATE quotes SET status = ?, notes = ?, currency = ?, exchange_rate = ?, tax_rate = ? WHERE id = ?',
+        [nextStatus, nextNotes, nextCurrency, nextExchangeRate, nextTaxRate, cleanId]
+      );
 
       if (Array.isArray(updates.lineItems)) {
         await conn.execute('DELETE FROM quote_line_items WHERE quote_id = ?', [cleanId]);
@@ -560,7 +943,7 @@ export async function updateQuote(
               item.finish.slice(0, 80),
               Math.max(1, Math.round(item.qty)),
               Math.max(1, Math.round(item.unitRate)),
-              item.image,
+              sanitizeImageValue(item.image, BRAND_IMAGES.heroMortiseLock),
             ]
           );
         }
@@ -581,6 +964,8 @@ export async function updateQuote(
     throw new Error('Failed to update quote', { cause: error });
   }
 }
+
+// ─── Dealers ─────────────────────────────────────────────────────────────────
 
 export async function listDealers(): Promise<DealerPartner[]> {
   if (!isMysqlConfigured()) {
@@ -690,6 +1075,8 @@ export async function approveDealerById(dealerId: string): Promise<DealerPartner
     throw new Error('Failed to approve dealer', { cause: error });
   }
 }
+
+// ─── Admin Users ─────────────────────────────────────────────────────────────
 
 export async function countAdminUsers(): Promise<number> {
   if (!isMysqlConfigured()) {

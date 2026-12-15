@@ -57,15 +57,15 @@ export function AboutUsView() {
             className="lg:col-span-7 flex flex-col gap-gutter-lg items-start"
           >
             <span className="px-gutter-md py-1.5 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">
-              OUR ENGINEERING STORY
+              MADE IN INDIA · GLOBAL EXPORTER
             </span>
             <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-inverse-on-surface text-balance">
-              Crafted in Metal. Tested for Decades.
+              Crafted in Metal. Exported from India Worldwide.
             </h1>
             <p className="font-body text-body-lg text-light-inverse-on-surface/90 max-w-prose text-pretty">
               DELTAHARDWARE designs and manufactures architectural door locks, 304-grade stainless
-              window stays, and concealed hinges—trusted by homeowners, interior architects, and
-              hardware dealers across India.
+              window stays, and concealed hinges in India—exporting to international importers,
+              architects, and hardware distributors across 25+ countries.
             </p>
             <div className="w-full grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-on-surface-variant">
               <div>
@@ -78,10 +78,10 @@ export function AboutUsView() {
               </div>
               <div>
                 <span className="font-headline text-headline-md text-light-inverse-on-surface tabular-nums">
-                  42 Models
+                  25+
                 </span>
                 <p className="font-body text-body-md text-light-inverse-on-surface/90">
-                  Locks &amp; Stays
+                  Export Countries
                 </p>
               </div>
               <div>
@@ -89,7 +89,7 @@ export function AboutUsView() {
                   350+
                 </span>
                 <p className="font-body text-body-md text-light-inverse-on-surface/90">
-                  Dealer Showrooms
+                  Global Partners
                 </p>
               </div>
             </div>

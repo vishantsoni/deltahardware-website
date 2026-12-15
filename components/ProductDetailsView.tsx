@@ -2,12 +2,13 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BadgeCheck, Minus, Plus, ShoppingCart, Truck } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Globe, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_IMAGES,
   FINISH_COLOR_CLASS,
   FinishName,
+  formatINR,
 } from '@/lib/hardware-data';
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { StorefrontShell } from '@/components/StorefrontShell';
@@ -28,18 +29,35 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
   }, [products, sku]);
 
   const gallery = useMemo(() => {
+    const unique = new Map<string, { src: string; alt: string }>();
     if (product.galleryImages && product.galleryImages.length > 0) {
-      return product.galleryImages;
+      for (const img of product.galleryImages) {
+        if (!unique.has(img.src)) unique.set(img.src, img);
+      }
+    } else {
+      unique.set(product.image, { src: product.image, alt: product.name });
+      unique.set(BRAND_IMAGES.aboutFinishes, {
+        src: BRAND_IMAGES.aboutFinishes,
+        alt: 'PVD finish swatch comparison',
+      });
     }
-    return [
-      { src: product.image, alt: product.name },
-      { src: BRAND_IMAGES.prodMortiseHandle, alt: 'Hardware detail profile' },
-      { src: BRAND_IMAGES.aboutFinishes, alt: 'PVD finish swatch comparison' },
-    ];
+    for (const attr of product.attributes) {
+      if (attr.variantImage && !unique.has(attr.variantImage)) {
+        unique.set(attr.variantImage, {
+          src: attr.variantImage,
+          alt: `${product.name} — ${attr.attributeName}: ${attr.attributeValue}`,
+        });
+      }
+    }
+    return Array.from(unique.values());
   }, [product]);
 
   const [activeThumbIdx, setActiveThumbIdx] = useState(0);
   const [selectedFinish, setSelectedFinish] = useState<FinishName>(product.defaultFinish);
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(
+    product.attributes[0]?.id ?? ''
+  );
+  const [manualImage, setManualImage] = useState<{ src: string; alt: string } | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>(
     product.sizes[0] ?? '60mm Backset'
   );
@@ -48,7 +66,36 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
   const [addedToTrayFeedback, setAddedToTrayFeedback] = useState(false);
   const [quickAddedSku, setQuickAddedSku] = useState<string | null>(null);
 
-  const activeImage = gallery[activeThumbIdx] ?? gallery[0];
+  const activeVariant = useMemo(() => {
+    if (product.attributes.length === 0) return undefined;
+    return (
+      product.attributes.find((a) => a.id === selectedVariantId) ??
+      product.attributes.find(
+        (a) => a.attributeValue.toLowerCase() === selectedFinish.toLowerCase()
+      ) ??
+      product.attributes[0]
+    );
+  }, [product.attributes, selectedVariantId, selectedFinish]);
+
+  const activeImage = useMemo(() => {
+    if (manualImage) return manualImage;
+    if (activeVariant?.variantImage) {
+      return {
+        src: activeVariant.variantImage,
+        alt: `${product.name} — ${activeVariant.attributeValue}`,
+      };
+    }
+    return gallery[activeThumbIdx] ?? gallery[0];
+  }, [manualImage, activeVariant, product.name, gallery, activeThumbIdx]);
+
+  const effectiveUnitRate =
+    product.unitRateInr + (activeVariant?.priceDeltaInr ?? 0);
+
+  const activeSelectionBadge = activeVariant
+    ? activeVariant.attributeName.toLowerCase() === 'finish'
+      ? activeVariant.attributeValue
+      : `${activeVariant.attributeName}: ${activeVariant.attributeValue}`
+    : selectedFinish;
 
   const tierLabel =
     qty >= 50
@@ -66,7 +113,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
     addToTray({
       sku: product.sku,
       name: `${product.name} (${selectedSize})`,
-      finish: selectedFinish,
+      finish: activeSelectionBadge,
       qty,
     });
     setAddedToTrayFeedback(true);
@@ -116,7 +163,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
             <div className="relative rounded-xl overflow-hidden bg-light-surface-container border border-light-outline-variant aspect-[4/3]">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={`${product.sku}-${activeThumbIdx}`}
+                  key={`${product.sku}-${activeImage.src}`}
                   initial={{ opacity: 0.45, scale: 1.02 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0.4 }}
@@ -134,7 +181,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                 </motion.div>
               </AnimatePresence>
               <span className="absolute top-4 left-4 px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
-                {selectedFinish}
+                {activeSelectionBadge}
               </span>
               <span className="absolute top-4 right-4 px-gutter-md py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-mono text-mono-sm">
                 {product.badgeText ?? 'ANSI GRADE 1'}
@@ -142,14 +189,17 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
             </div>
 
             {/* Thumbnails */}
-            <div className="grid grid-cols-3 gap-gutter-md">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-gutter-sm">
               {gallery.map((thumb, idx) => {
-                const active = idx === activeThumbIdx;
+                const active = activeImage.src === thumb.src;
                 return (
                   <button
                     key={`${thumb.alt}-${idx}`}
                     type="button"
-                    onClick={() => setActiveThumbIdx(idx)}
+                    onClick={() => {
+                      setActiveThumbIdx(idx);
+                      setManualImage(thumb);
+                    }}
                     className={`relative rounded-lg overflow-hidden bg-light-surface-container aspect-[4/3] transition-transform hover:-translate-y-0.5 ${
                       active
                         ? 'border-2 border-light-primary'
@@ -160,7 +210,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                       src={thumb.src}
                       alt={thumb.alt}
                       fill
-                      sizes="(max-width: 768px) 33vw, 220px"
+                      sizes="(max-width: 768px) 33vw, 180px"
                       className="object-cover"
                     />
                   </button>
@@ -172,9 +222,16 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
           {/* Right: Configuration & Quote Panel */}
           <div className="lg:col-span-5 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-mono text-mono-sm text-light-secondary">
-                SKU: {product.sku} · {product.stockStatus.toUpperCase()}
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-mono-sm text-light-secondary">
+                  SKU: {product.sku}
+                  {activeVariant?.skuSuffix ? `-${activeVariant.skuSuffix}` : ''} ·{' '}
+                  {product.stockStatus.toUpperCase()}
+                </span>
+                <span className="font-mono text-title-md text-light-primary tabular-nums">
+                  {formatINR(effectiveUnitRate)}
+                </span>
+              </div>
               <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">
                 {product.name}
               </h1>
@@ -183,40 +240,108 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
               </p>
             </div>
 
-            {/* Finish Selector */}
-            <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-              <div className="flex items-center justify-between">
-                <span className="font-label text-label-lg text-light-on-surface">
-                  PVD Finish
-                </span>
-                <span className="font-mono text-mono-sm text-light-primary">
-                  {selectedFinish}
-                </span>
+            {/* Attribute Variants with Variant Images */}
+            {product.attributes.length > 0 ? (
+              <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label text-label-lg text-light-on-surface">
+                    Product Attributes &amp; Variants
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-primary">
+                    {activeSelectionBadge}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {product.attributes.map((attr) => {
+                    const isActive = activeVariant?.id === attr.id;
+                    return (
+                      <button
+                        key={attr.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedVariantId(attr.id);
+                          setManualImage(null);
+                          if (
+                            attr.attributeValue === 'Matte Black' ||
+                            attr.attributeValue === 'Satin Brass' ||
+                            attr.attributeValue === 'Brushed Nickel'
+                          ) {
+                            setSelectedFinish(attr.attributeValue);
+                          }
+                        }}
+                        className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors ${
+                          isActive
+                            ? 'border-light-primary bg-light-primary/5'
+                            : 'border-light-outline-variant bg-light-surface-container-low hover:border-light-primary'
+                        }`}
+                      >
+                        <div className="relative w-11 h-11 rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container shrink-0">
+                          <HardwareImage
+                            src={attr.variantImage}
+                            alt={attr.attributeValue}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="font-mono text-mono-sm text-light-on-surface-variant block truncate">
+                            {attr.attributeName}
+                          </span>
+                          <span className="font-label text-label-sm text-light-on-surface block truncate">
+                            {attr.attributeValue}
+                          </span>
+                          {attr.priceDeltaInr ? (
+                            <span className="font-mono text-mono-sm text-light-secondary">
+                              {attr.priceDeltaInr > 0
+                                ? `+${formatINR(attr.priceDeltaInr)}`
+                                : formatINR(attr.priceDeltaInr)}
+                            </span>
+                          ) : null}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="flex items-center gap-gutter-md">
-                {product.finishes.map((finish) => {
-                  const active = finish === selectedFinish;
-                  return (
-                    <button
-                      key={finish}
-                      type="button"
-                      aria-label={finish}
-                      onClick={() => setSelectedFinish(finish)}
-                      className={`w-9 h-9 rounded-full ${FINISH_COLOR_CLASS[finish]} transition-transform hover:scale-110 ${
-                        active
-                          ? 'ring-2 ring-offset-2 ring-light-primary'
-                          : 'ring-1 ring-light-outline-variant'
-                      }`}
-                    />
-                  );
-                })}
+            ) : (
+              /* Fallback Finish Selector */
+              <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div className="flex items-center justify-between">
+                  <span className="font-label text-label-lg text-light-on-surface">
+                    PVD Finish
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-primary">
+                    {selectedFinish}
+                  </span>
+                </div>
+                <div className="flex items-center gap-gutter-md">
+                  {product.finishes.map((finish) => {
+                    const active = finish === selectedFinish;
+                    return (
+                      <button
+                        key={finish}
+                        type="button"
+                        aria-label={finish}
+                        onClick={() => {
+                          setSelectedFinish(finish);
+                          setManualImage(null);
+                        }}
+                        className={`w-9 h-9 rounded-full ${FINISH_COLOR_CLASS[finish]} transition-transform hover:scale-110 ${
+                          active
+                            ? 'ring-2 ring-offset-2 ring-light-primary'
+                            : 'ring-1 ring-light-outline-variant'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Backset / Size Selector */}
             <div className="flex flex-col gap-gutter-sm">
               <span className="font-label text-label-lg text-light-on-surface">
-                Backset &amp; Cylinder Size
+                Backset &amp; Specification Size
               </span>
               <div
                 className="flex flex-wrap gap-gutter-xs"
@@ -295,8 +420,8 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                 <span>5-Yr Warranty</span>
               </div>
               <div className="flex items-center gap-gutter-xs text-body-md text-light-on-surface-variant">
-                <Truck className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
-                <span>48h Dispatch</span>
+                <Globe className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
+                <span>Made in India · Global Export</span>
               </div>
             </div>
           </div>
@@ -394,7 +519,7 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                   Homeowner Pack
                 </h3>
                 <p className="text-body-md text-light-on-surface-variant">
-                  Individual boxed sets with template &amp; mounting screws. Dispatched in 24h.
+                  Individual boxed sets with drilling template and matched stainless mounting hardware.
                 </p>
               </div>
               <div className="rounded-lg bg-light-surface-container-low border border-light-primary p-gutter-lg flex flex-col gap-gutter-xs">
@@ -405,18 +530,18 @@ export function ProductDetailsView({ sku }: ProductDetailsViewProps) {
                   Contractor Slab
                 </h3>
                 <p className="text-body-md text-light-on-surface-variant">
-                  12% volume discount, matched keying options, and site-wise carton labeling.
+                  12% volume discount, matched keying options, and room-wise hardware scheduling.
                 </p>
               </div>
               <div className="rounded-lg bg-light-inverse-surface text-light-inverse-on-surface p-gutter-lg flex flex-col gap-gutter-xs">
                 <span className="font-mono text-mono-sm text-light-inverse-primary">
-                  50+ SETS · WHOLESALE
+                  50+ SETS · EXPORT &amp; WHOLESALE
                 </span>
                 <h3 className="font-headline text-headline-md text-light-inverse-on-surface">
-                  Dealer Carton Rate
+                  Export &amp; Dealer Rate
                 </h3>
                 <p className="text-body-md text-light-inverse-on-surface/90">
-                  Maximum wholesale margin, showroom display mount included, 48h freight dispatch.
+                  Direct manufacturer pricing from India, OEM branding options, and showroom display mounts.
                 </p>
               </div>
             </div>

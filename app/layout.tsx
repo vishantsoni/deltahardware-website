@@ -6,6 +6,13 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { DeltaHardwareProvider } from '@/components/DeltaHardwareProvider';
+import {
+  DEFAULT_SEO_DESCRIPTION,
+  DEFAULT_SEO_TITLE,
+  getSiteUrl,
+  SITE_NAME,
+  SITE_OG_IMAGE,
+} from '@/lib/seo';
 
 const wixMadefor = Wix_Madefor_Display({
   subsets: ['latin'],
@@ -28,21 +35,66 @@ const splineMono = Spline_Sans_Mono({
   display: 'swap',
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: 'DELTAHARDWARE — Architectural Locks, Window Stays & Hinges',
-  description:
-    'Solid-forged mortise locks, 304 stainless friction window stays, and 3D concealed hinges—crafted in matched PVD finishes for homes, towers, and dealerships.',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: DEFAULT_SEO_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DEFAULT_SEO_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'DELTAHARDWARE',
+    'architectural hardware exporter India',
+    'mortise door locks manufacturer India',
+    '304 stainless steel window stays exporter',
+    '3D concealed door hinges India',
+    'PVD matte black satin brass door hardware',
+    'ANSI Grade 1 deadbolt India export',
+    'OEM architectural hardware India',
+  ],
+  authors: [
+    { name: SITE_NAME },
+    { name: 'GTS — Ganesh Tech Solution' },
+  ],
+  creator: 'GTS — Ganesh Tech Solution',
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   openGraph: {
-    title: 'DELTAHARDWARE — Architectural Locks, Window Stays & Hinges',
-    description:
-      'Solid-forged mortise locks, 304 stainless friction window stays, and 3D concealed hinges—crafted in matched PVD finishes for homes, towers, and dealerships.',
     type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_IN',
+    url: siteUrl,
+    title: DEFAULT_SEO_TITLE,
+    description: DEFAULT_SEO_DESCRIPTION,
+    images: [
+      {
+        url: SITE_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: 'DELTAHARDWARE — Architectural Hardware Manufacturer & Global Exporter from India',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'DELTAHARDWARE — Architectural Locks, Window Stays & Hinges',
-    description:
-      'Solid-forged mortise locks, 304 stainless friction window stays, and 3D concealed hinges—crafted in matched PVD finishes.',
+    title: DEFAULT_SEO_TITLE,
+    description: DEFAULT_SEO_DESCRIPTION,
+    images: [SITE_OG_IMAGE],
   },
 };
 
@@ -51,6 +103,52 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        name: SITE_NAME,
+        url: siteUrl,
+        logo: `${siteUrl}${SITE_OG_IMAGE}`,
+        description: DEFAULT_SEO_DESCRIPTION,
+        address: {
+          '@type': 'PostalAddress',
+          addressCountry: 'IN',
+        },
+        areaServed: [
+          'IN',
+          'AE',
+          'SA',
+          'GB',
+          'US',
+          'CA',
+          'DE',
+          'AU',
+          'SG',
+          'ZA',
+          'KE',
+        ],
+        knowsAbout: [
+          'Architectural Mortise Door Locks',
+          '304 Stainless Steel Friction Window Stays',
+          '3D Concealed Architectural Hinges',
+          'PVD Surface Finishing',
+          'Global Architectural Hardware Exports from India',
+        ],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        name: SITE_NAME,
+        url: siteUrl,
+        description: DEFAULT_SEO_DESCRIPTION,
+        publisher: { '@id': `${siteUrl}/#organization` },
+      },
+    ],
+  };
+
   return (
     <html
       lang="en"
@@ -60,6 +158,12 @@ export default function RootLayout({
         suppressHydrationWarning
         className="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container"
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
         <DeltaHardwareProvider>{children}</DeltaHardwareProvider>
       </body>
     </html>

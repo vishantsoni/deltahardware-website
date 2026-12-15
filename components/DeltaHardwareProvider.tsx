@@ -12,9 +12,12 @@ import React, {
 import {
   DealerPartner,
   DealerTier,
+  HardwareCategory,
   HardwareProduct,
+  INITIAL_CATEGORIES,
   INITIAL_PRODUCTS,
   INITIAL_TRAY_ITEMS,
+  ProductAttributeVariant,
   QuoteRequestRecord,
   QuoteStatus,
   QuoteTrayItem,
@@ -84,7 +87,19 @@ export interface AdminAuthStatus {
   setupRequired: boolean;
 }
 
+export interface ProductUpsertPayload {
+  name: string;
+  sku: string;
+  category?: string;
+  categoryLabel: string;
+  unitRateInr?: number;
+  description?: string;
+  image?: string;
+  attributes?: ProductAttributeVariant[];
+}
+
 interface DeltaHardwareContextValue {
+  categories: HardwareCategory[];
   products: HardwareProduct[];
   trayItems: QuoteTrayItem[];
   quotes: QuoteRequestRecord[];
@@ -114,18 +129,24 @@ interface DeltaHardwareContextValue {
   loginAdmin: (input: { email?: string; password: string }) => Promise<void>;
   logoutAdmin: () => void;
   refreshAdminData: (tokenOverride?: string) => Promise<void>;
+  addCategory: (input: { label: string; description?: string }) => Promise<void>;
+  deleteCategory: (slug: string) => Promise<void>;
   toggleProductStock: (sku: string) => Promise<void>;
   deleteProduct: (sku: string) => Promise<void>;
-  addProduct: (input: {
-    name: string;
-    sku: string;
-    categoryLabel: 'Door Locks' | 'Window Stays' | 'Hinges & Latches';
-    unitRateInr?: number;
-  }) => Promise<void>;
+  addProduct: (input: ProductUpsertPayload) => Promise<void>;
+  updateProduct: (
+    sku: string,
+    updates: Omit<ProductUpsertPayload, 'sku'>
+  ) => Promise<void>;
   advanceQuoteStatus: (quoteId: string) => Promise<void>;
   updateQuoteDetails: (
     quoteId: string,
-    updates: Partial<Pick<QuoteRequestRecord, 'status' | 'notes' | 'lineItems'>>
+    updates: Partial<
+      Pick<
+        QuoteRequestRecord,
+        'status' | 'notes' | 'lineItems' | 'currency' | 'exchangeRate' | 'taxRate'
+      >
+    >
   ) => Promise<void>;
   approveDealer: (dealerId: string) => Promise<void>;
   addDealer: (input: {
@@ -156,6 +177,8 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     getTrayServerSnapshot
   );
 
+  const [categories, setCategories] =
+    useState<HardwareCategory[]>(INITIAL_CATEGORIES);
   const [products, setProducts] = useState<HardwareProduct[]>(INITIAL_PRODUCTS);
   const [quotes, setQuotes] = useState<QuoteRequestRecord[]>([]);
   const [dealers, setDealers] = useState<DealerPartner[]>([]);
@@ -171,16 +194,26 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     setupRequired: false,
   });
 
-  // Load live product catalog from MySQL API on mount
+  // Load live product catalog & categories from MySQL API on mount
   useEffect(() => {
     let active = true;
     const loadCatalog = async () => {
       try {
         const res = await fetch('/api/products', { cache: 'no-store' });
         if (!res.ok) return;
-        const data = (await res.json()) as { products?: HardwareProduct[] };
+        const data = (await res.json()) as {
+          products?: HardwareProduct[];
+          categories?: HardwareCategory[];
+        };
         if (active && Array.isArray(data.products) && data.products.length > 0) {
           setProducts(data.products);
+        }
+        if (
+          active &&
+          Array.isArray(data.categories) &&
+          data.categories.length > 0
+        ) {
+          setCategories(data.categories);
         }
       } catch {
         // Keep initial fallback catalog on network failure
@@ -276,11 +309,15 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
         }
         const data = (await res.json()) as {
           admin: AdminUserInfo;
+          categories?: HardwareCategory[];
           products: HardwareProduct[];
           quotes: QuoteRequestRecord[];
           dealers: DealerPartner[];
         };
         setAdminUser(data.admin);
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setCategories(data.categories);
+        }
         setProducts(data.products);
         setQuotes(data.quotes);
         setDealers(data.dealers);
@@ -419,6 +456,39 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     [adminToken]
   );
 
+  const addCategory = useCallback(
+    async (input: { label: string; description?: string }) => {
+      const res = await authFetch('/api/admin/categories', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to create hardware category.')
+        );
+      }
+      const data = (await res.json()) as { category: HardwareCategory };
+      setCategories((prev) => [...prev, data.category]);
+    },
+    [authFetch]
+  );
+
+  const deleteCategory = useCallback(
+    async (slug: string) => {
+      const res = await authFetch(
+        `/api/admin/categories/${encodeURIComponent(slug)}`,
+        { method: 'DELETE' }
+      );
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to delete hardware category.')
+        );
+      }
+      setCategories((prev) => prev.filter((c) => c.slug !== slug));
+    },
+    [authFetch]
+  );
+
   const toggleProductStock = useCallback(
     async (sku: string) => {
       const res = await authFetch(
@@ -455,12 +525,7 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
   );
 
   const addProduct = useCallback(
-    async (input: {
-      name: string;
-      sku: string;
-      categoryLabel: 'Door Locks' | 'Window Stays' | 'Hinges & Latches';
-      unitRateInr?: number;
-    }) => {
+    async (input: ProductUpsertPayload) => {
       const res = await authFetch('/api/admin/products', {
         method: 'POST',
         body: JSON.stringify(input),
@@ -476,10 +541,37 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     [authFetch]
   );
 
+  const updateProduct = useCallback(
+    async (sku: string, updates: Omit<ProductUpsertPayload, 'sku'>) => {
+      const res = await authFetch(
+        `/api/admin/products/${encodeURIComponent(sku)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(updates),
+        }
+      );
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to update hardware SKU.')
+        );
+      }
+      const data = (await res.json()) as { product: HardwareProduct };
+      setProducts((prev) =>
+        prev.map((prod) => (prod.sku === data.product.sku ? data.product : prod))
+      );
+    },
+    [authFetch]
+  );
+
   const updateQuoteDetails = useCallback(
     async (
       quoteId: string,
-      updates: Partial<Pick<QuoteRequestRecord, 'status' | 'notes' | 'lineItems'>>
+      updates: Partial<
+        Pick<
+          QuoteRequestRecord,
+          'status' | 'notes' | 'lineItems' | 'currency' | 'exchangeRate' | 'taxRate'
+        >
+      >
     ) => {
       const res = await authFetch(
         `/api/admin/quotes/${encodeURIComponent(quoteId)}`,
@@ -550,6 +642,7 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
 
   const value = useMemo<DeltaHardwareContextValue>(
     () => ({
+      categories,
       products,
       trayItems,
       quotes,
@@ -571,15 +664,19 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       loginAdmin,
       logoutAdmin,
       refreshAdminData,
+      addCategory,
+      deleteCategory,
       toggleProductStock,
       deleteProduct,
       addProduct,
+      updateProduct,
       advanceQuoteStatus,
       updateQuoteDetails,
       approveDealer,
       addDealer,
     }),
     [
+      categories,
       products,
       trayItems,
       quotes,
@@ -601,9 +698,12 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       loginAdmin,
       logoutAdmin,
       refreshAdminData,
+      addCategory,
+      deleteCategory,
       toggleProductStock,
       deleteProduct,
       addProduct,
+      updateProduct,
       advanceQuoteStatus,
       updateQuoteDetails,
       approveDealer,

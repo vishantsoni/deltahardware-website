@@ -1,4 +1,4 @@
-export type ProductCategory = 'locks' | 'stays' | 'hinges';
+export type ProductCategory = string;
 
 export type FinishName = 'Matte Black' | 'Satin Brass' | 'Brushed Nickel';
 
@@ -9,6 +9,69 @@ export type QuoteStatus = 'Pending' | 'Quoted' | 'Dispatched';
 export type DealerTier = 'Platinum' | 'Contractor';
 
 export type DealerStatus = 'Active' | 'Pending';
+
+export type QuoteCurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED';
+
+export interface CurrencyConfig {
+  code: QuoteCurrencyCode;
+  symbol: string;
+  label: string;
+  locale: string;
+  defaultInrPerUnit: number;
+}
+
+export const CURRENCY_OPTIONS: Record<QuoteCurrencyCode, CurrencyConfig> = {
+  INR: {
+    code: 'INR',
+    symbol: '₹',
+    label: 'INR (₹) — Indian Rupee',
+    locale: 'en-IN',
+    defaultInrPerUnit: 1,
+  },
+  USD: {
+    code: 'USD',
+    symbol: '$',
+    label: 'USD ($) — US Dollar',
+    locale: 'en-US',
+    defaultInrPerUnit: 84,
+  },
+  EUR: {
+    code: 'EUR',
+    symbol: '€',
+    label: 'EUR (€) — Euro',
+    locale: 'en-IE',
+    defaultInrPerUnit: 91,
+  },
+  GBP: {
+    code: 'GBP',
+    symbol: '£',
+    label: 'GBP (£) — British Pound',
+    locale: 'en-GB',
+    defaultInrPerUnit: 107,
+  },
+  AED: {
+    code: 'AED',
+    symbol: 'AED ',
+    label: 'AED — UAE Dirham',
+    locale: 'en-AE',
+    defaultInrPerUnit: 23,
+  },
+};
+
+export interface HardwareCategory {
+  slug: string;
+  label: string;
+  description?: string;
+}
+
+export interface ProductAttributeVariant {
+  id: string;
+  attributeName: string;
+  attributeValue: string;
+  variantImage: string;
+  skuSuffix?: string;
+  priceDeltaInr?: number;
+}
 
 export interface HardwareProduct {
   sku: string;
@@ -22,6 +85,7 @@ export interface HardwareProduct {
   galleryImages?: { src: string; alt: string }[];
   finishes: FinishName[];
   defaultFinish: FinishName;
+  attributes: ProductAttributeVariant[];
   quickSpec: string;
   footerMeta: string;
   sizes: string[];
@@ -63,6 +127,9 @@ export interface QuoteRequestRecord {
   summaryText: string;
   status: QuoteStatus;
   notes: string;
+  currency: QuoteCurrencyCode;
+  exchangeRate: number;
+  taxRate: number;
   lineItems: QuoteLineItem[];
   createdAt: string;
 }
@@ -79,25 +146,43 @@ export interface DealerPartner {
 export const BRAND_IMAGES = {
   logoMark: '/assets/aistudio/Screenshot_2026-12-15_135017_c738711c.png',
   logoLockup: '/assets/aistudio/Screenshot_2026-12-15_135006_47b9ba2e.png',
-  aboutWorkshop:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCBm5zAZIjsdHW_hlwS8lCfcvqjbRULIHEb-kHe-93XAycEjIUnaHeSukdET_t0YT7gK-QR7G2L-T1TFvevXI_LQoz7ekovNEOlXSZrQf1xTm2T7dUS59Dm6yzkBtH9xOpcV6e5WNF-1FumGtPCKTpbHQl_joszfP38t_bk5fCHzFPV9XYhQiDA5M8gQkS4QfqaPAhWI9CFFVwkL-KDAzqpDL8NeqxqnoaMabLaq25Fp4akV6JxMaO8yg',
-  aboutFinishes:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDdnpiLl3y0dGCedJlhd4H3yy_wsh7JLk2fJgT2RzdHSKumZbtZfrtk_nWjEdtTAI9dfQExEkSc6tPxmRuFqQBNBRT1GBlReCzNTAbFcIcKQ0bZr2zyVa_uQBxPEKGWf1qqjUUICfx7GuLK7D5ms1L-MGLn5-M_1hqa8YNf2wQQVs6bdosmpjAME-7w1y9gjhgP5JAf5QqkuXPXJ2Tr_SQnKTDjTSEDMVA9Pjy2ohLlSlgQTgzYSd3U',
-  heroMortiseLock:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDKtHj1hEiIen7QlKCf7iJjhMez53AUzPqR31zNmJv04JRrnS72f3A4c3gjsqvMe3ACZo491vtv6AVqQENtl4oj_-h7tBI11sHIFtzwyVq7M0v11PpiPzyk-Cn1tK3-14ySMcfDS8h6X4xvBZ9xDH5FG6D3ZgWMYfRDi9YI3UWDg6uASaqn9eqJJ79yPktDn-0rgaD3BFAE3Cg9BZWhP1aylpTL6b0StVx5upsG8vUoH8d2mhhu9jF87-Sc4Q',
-  prodWindowStay:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBCXrWjjmIQRkvnLCVfsQF_NwqSMa7AVSO787esG0ZP8emVgGWX45IN-hP59GH6WHpXMdfVqqxe4V-WpgUfmWNXsmpte2Q4s8gzicSuM6k4P7QixZANb5hprzs9aFpBSTpGvmqvqsfLPJNSdezUWAW1raS_cZotdRafj_ztx9Tnjb1nXtEhi-KszDFqn3QzPzxxVQYUgtG7xdmhZDy9cdyJAm8qd-DFqKoGJFoSLbPaKK-DBniyIUxMZxN2',
-  prodSmartDeadbolt:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCsDcaJf5wYf0ML1v9V1g19Vx14pUNWTYQ0xmF8wrFlIiOT4VPKbCm3_Faku13w83Z3mkaJRUDbG5uGi8jhOSPiASOPAkZ4W4I1p5sFs04bbfhpbHwOvcz7DKeenz7wkt2wimt5sUZO_yFwSMZpf1gORzg2DjXb4iLnBibReWItYNOgzB9UQxTyJjyB47w47FDmmz4nZMoCzFdW5XvFyi8y02cQ-pE2xCTcxe73QoIm8PH0acZOErZIDK9eC0Y',
-  prodMortiseHandle:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDSDC0j-8WiN0m5_m2GZOGeSAaylmkwXk2xSoYlH6ERAlkNIBCBRxpcaCpfDq8v8OG1IlwbHbet_DjITcVpKLNgpkwi_GTj02lZWmUoCJYp1-pYCMifX89DI6zewrgiYXKCkdyNVxN9orCqvIfykg6PBABxLde7CwpFqTI4oLqcrAC45LPNhLG1ovh7w5CmBVU3mV7FgBD3vKecYFQHzn7j_D55JZ2pqbtSHyzoGDeS0-8-5CovJpfcSArdil69',
-  prodCasementLock:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDMxoy0W6HseCA2qEv3REDrTARaxYx10G3wZYUm-5RPGw9lNbnQIPAdsZLCM-eBg2P-V5ruwFIpRVP1GMfY9e1FOb5uMs9CnYxOdiLqliUb3OaJ8CEyF3pXMz-Itr0wxuuUmHnU_Xb9I2sjj-UDPQJ80FsDJRij-JPI8sqZTBJDFcRIbZ0WgrpwYPUTqnOKKc--AADaSNLO0-O3txl24iYUcdFB0dp2NZ4NY3UivqErns-4sVdpcMxiZud5GcI',
-  prodConcealedHinge:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBOuJFWBYrJoebOuLgTC6o5KPR78OVmxPEDOUC9XpUVt4dZZwY8a_WlBROg-wBfz5_MXmHCajP-mrY2NtMQJKvJtIrfrgZDg3jEd8EO8Y3_ThGmpRkwgQMkZT3QPkZI2mIUioQmoyP9gpWsoiT9pFo7bLftCyGFUDNzYTAup_QhIlGJGDuc7VL2AmPHp_-zJ2M1FAC7iUDc7IP_Yoa5PEHQZ_ucpJlgqbF6p-2lg7qtcB62L-wS9Cv4RQ3YoPsiyg',
-  prodSlidingLatch:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCC-gVcMLJeMEJYoBdGuJVHr7QPZNeQQNc1QGB8oGMl5cekMr1dFDd_chMrIaRkgyniABw8KskrtY4KpVdpypxyFbfQx6sFS8RmWQGGZC9AILuInBdGNMic9rbw5TgqFx9Fo2TtsimFM59KmUmwrY8e0rZSB8jx4O4Ugijf1yvmvQHksnV0-_p7r3vAJM8YjRTYcASh-Ozukm7MSpqQ6AwMrnNZokCgXPi-cjQS_CMeApOw_9vKsM-IwQmgRA',
+  aboutWorkshop: '/assets/hardware/cnc_workshop_india.jpg',
+  aboutFinishes: '/assets/hardware/pvd_finishes_lab.jpg',
+  heroMortiseLock: '/assets/hardware/mortise_lock_black.jpg',
+  prodWindowStay: '/assets/hardware/window_stay_steel.jpg',
+  prodSmartDeadbolt: '/assets/hardware/smart_deadbolt_nickel.jpg',
+  prodMortiseHandle: '/assets/hardware/mortise_lock_black.jpg',
+  prodCasementLock: '/assets/hardware/concealed_hinge_brass.jpg',
+  prodConcealedHinge: '/assets/hardware/concealed_hinge_brass.jpg',
+  prodSlidingLatch: '/assets/hardware/pvd_finishes_lab.jpg',
 };
+
+export const PRESET_HARDWARE_IMAGES: { label: string; src: string }[] = [
+  { label: 'Matte Black Mortise Lock', src: '/assets/hardware/mortise_lock_black.jpg' },
+  { label: '304 Stainless Window Stay', src: '/assets/hardware/window_stay_steel.jpg' },
+  { label: 'Brushed Nickel Smart Deadbolt', src: '/assets/hardware/smart_deadbolt_nickel.jpg' },
+  { label: 'Satin Brass Concealed Hinge & Lock', src: '/assets/hardware/concealed_hinge_brass.jpg' },
+  { label: 'Matched PVD Finish Trio', src: '/assets/hardware/pvd_finishes_lab.jpg' },
+  { label: 'CNC Manufacturing Workshop', src: '/assets/hardware/cnc_workshop_india.jpg' },
+];
+
+export const INITIAL_CATEGORIES: HardwareCategory[] = [
+  {
+    slug: 'locks',
+    label: 'Door Locks',
+    description: 'Solid-forged mortise locksets, lever handles, and ANSI Grade 1 deadbolts.',
+  },
+  {
+    slug: 'stays',
+    label: 'Window Stays',
+    description: '304 stainless steel 4-bar friction window stays and multi-point casement locks.',
+  },
+  {
+    slug: 'hinges',
+    label: 'Hinges & Latches',
+    description: '3D concealed architectural door hinges and recessed sliding door hook locks.',
+  },
+];
 
 export const FINISH_COLOR_CLASS: Record<FinishName, string> = {
   'Matte Black': 'bg-finish-matte-black',
@@ -110,6 +195,15 @@ export const FINISH_ABBR: Record<FinishName, string> = {
   'Satin Brass': 'SB',
   'Brushed Nickel': 'BN',
 };
+
+export function slugifyCategory(label: string): string {
+  return label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+}
 
 export const INITIAL_PRODUCTS: HardwareProduct[] = [
   {
@@ -124,11 +218,37 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
     image: BRAND_IMAGES.heroMortiseLock,
     galleryImages: [
       { src: BRAND_IMAGES.heroMortiseLock, alt: 'Installed on natural oak door' },
-      { src: BRAND_IMAGES.prodMortiseHandle, alt: 'Lever handle and escutcheon profile' },
       { src: BRAND_IMAGES.aboutFinishes, alt: 'PVD finish swatch comparison' },
+      { src: BRAND_IMAGES.aboutWorkshop, alt: 'CNC forged solid brass bodies' },
     ],
     finishes: ['Matte Black', 'Satin Brass', 'Brushed Nickel'],
     defaultFinish: 'Matte Black',
+    attributes: [
+      {
+        id: 'dh-m90-mb',
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.heroMortiseLock,
+        skuSuffix: 'MB',
+        priceDeltaInr: 0,
+      },
+      {
+        id: 'dh-m90-sb',
+        attributeName: 'Finish',
+        attributeValue: 'Satin Brass',
+        variantImage: BRAND_IMAGES.prodConcealedHinge,
+        skuSuffix: 'SB',
+        priceDeltaInr: 180,
+      },
+      {
+        id: 'dh-m90-bn',
+        attributeName: 'Finish',
+        attributeValue: 'Brushed Nickel',
+        variantImage: BRAND_IMAGES.aboutFinishes,
+        skuSuffix: 'BN',
+        priceDeltaInr: 100,
+      },
+    ],
     quickSpec: 'Case: 88mm · Backset: 60/70mm · Door: 35–55mm',
     footerMeta: '5-Yr Warranty',
     sizes: ['60mm Backset', '70mm Backset', '85mm Euro'],
@@ -167,6 +287,32 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
     ],
     finishes: ['Brushed Nickel', 'Matte Black', 'Satin Brass'],
     defaultFinish: 'Brushed Nickel',
+    attributes: [
+      {
+        id: 'dh-d402-bn',
+        attributeName: 'Finish',
+        attributeValue: 'Brushed Nickel',
+        variantImage: BRAND_IMAGES.prodSmartDeadbolt,
+        skuSuffix: 'BN',
+        priceDeltaInr: 0,
+      },
+      {
+        id: 'dh-d402-mb',
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.heroMortiseLock,
+        skuSuffix: 'MB',
+        priceDeltaInr: 150,
+      },
+      {
+        id: 'dh-d402-sb',
+        attributeName: 'Finish',
+        attributeValue: 'Satin Brass',
+        variantImage: BRAND_IMAGES.prodConcealedHinge,
+        skuSuffix: 'SB',
+        priceDeltaInr: 250,
+      },
+    ],
     quickSpec: 'Backset: 60/70mm · Door: 38–55mm · MOQ: 5 pcs',
     footerMeta: '5-Yr Warranty',
     sizes: ['60mm Backset', '70mm Backset', 'Smart Keypad'],
@@ -205,6 +351,24 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
     ],
     finishes: ['Brushed Nickel', 'Matte Black'],
     defaultFinish: 'Brushed Nickel',
+    attributes: [
+      {
+        id: 'dh-w180-bn',
+        attributeName: 'Finish',
+        attributeValue: 'Brushed Nickel',
+        variantImage: BRAND_IMAGES.prodWindowStay,
+        skuSuffix: 'BN',
+        priceDeltaInr: 0,
+      },
+      {
+        id: 'dh-w180-mb',
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.aboutFinishes,
+        skuSuffix: 'MB',
+        priceDeltaInr: 60,
+      },
+    ],
     quickSpec: 'Track: 200–450mm · Load: 28kg · MOQ: 10 pairs',
     footerMeta: '50,000 Cycles',
     sizes: ['300mm Track', '400mm Track', '450mm Heavy'],
@@ -238,11 +402,37 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
     image: BRAND_IMAGES.prodMortiseHandle,
     galleryImages: [
       { src: BRAND_IMAGES.prodMortiseHandle, alt: 'Vanguard Mortise Handle L-210 profile' },
-      { src: BRAND_IMAGES.heroMortiseLock, alt: 'Installed door lock view' },
       { src: BRAND_IMAGES.aboutFinishes, alt: 'PVD finish swatch comparison' },
+      { src: BRAND_IMAGES.aboutWorkshop, alt: 'Precision brass machining' },
     ],
     finishes: ['Matte Black', 'Satin Brass', 'Brushed Nickel'],
     defaultFinish: 'Matte Black',
+    attributes: [
+      {
+        id: 'dh-l210-mb',
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.prodMortiseHandle,
+        skuSuffix: 'MB',
+        priceDeltaInr: 0,
+      },
+      {
+        id: 'dh-l210-sb',
+        attributeName: 'Finish',
+        attributeValue: 'Satin Brass',
+        variantImage: BRAND_IMAGES.prodConcealedHinge,
+        skuSuffix: 'SB',
+        priceDeltaInr: 120,
+      },
+      {
+        id: 'dh-l210-bn',
+        attributeName: 'Finish',
+        attributeValue: 'Brushed Nickel',
+        variantImage: BRAND_IMAGES.aboutFinishes,
+        skuSuffix: 'BN',
+        priceDeltaInr: 80,
+      },
+    ],
     quickSpec: 'Case: 85mm · Door: 35–55mm · MOQ: 5 sets',
     footerMeta: 'Zero-Sag Spring',
     sizes: ['60mm Backset', '70mm Backset', '85mm Euro'],
@@ -280,6 +470,32 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
     ],
     finishes: ['Satin Brass', 'Matte Black', 'Brushed Nickel'],
     defaultFinish: 'Satin Brass',
+    attributes: [
+      {
+        id: 'dh-c320-sb',
+        attributeName: 'Finish',
+        attributeValue: 'Satin Brass',
+        variantImage: BRAND_IMAGES.prodCasementLock,
+        skuSuffix: 'SB',
+        priceDeltaInr: 0,
+      },
+      {
+        id: 'dh-c320-mb',
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.heroMortiseLock,
+        skuSuffix: 'MB',
+        priceDeltaInr: 40,
+      },
+      {
+        id: 'dh-c320-bn',
+        attributeName: 'Finish',
+        attributeValue: 'Brushed Nickel',
+        variantImage: BRAND_IMAGES.prodWindowStay,
+        skuSuffix: 'BN',
+        priceDeltaInr: 20,
+      },
+    ],
     quickSpec: 'Spindle: 7x40mm · Keyed Alike · MOQ: 10 pcs',
     footerMeta: '7mm Spindle',
     sizes: ['7x40mm Spindle', '7x30mm Spindle', 'Inline Offset'],
@@ -317,6 +533,32 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
     ],
     finishes: ['Satin Brass', 'Matte Black', 'Brushed Nickel'],
     defaultFinish: 'Satin Brass',
+    attributes: [
+      {
+        id: 'dh-h80-sb',
+        attributeName: 'Finish',
+        attributeValue: 'Satin Brass',
+        variantImage: BRAND_IMAGES.prodConcealedHinge,
+        skuSuffix: 'SB',
+        priceDeltaInr: 0,
+      },
+      {
+        id: 'dh-h80-mb',
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.aboutFinishes,
+        skuSuffix: 'MB',
+        priceDeltaInr: 90,
+      },
+      {
+        id: 'dh-h80-bn',
+        attributeName: 'Finish',
+        attributeValue: 'Brushed Nickel',
+        variantImage: BRAND_IMAGES.prodWindowStay,
+        skuSuffix: 'BN',
+        priceDeltaInr: 50,
+      },
+    ],
     quickSpec: 'Load: 80kg/pair · 3D Adj: ±3mm · MOQ: 6 pcs',
     footerMeta: '180° Opening',
     sizes: ['80kg Pair', '120kg Pair', 'Fire-Rated 160kg'],
@@ -348,12 +590,30 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
       'Recessed pocket-door hook lock with edge pull for wardrobe and patio sliding panels.',
     image: BRAND_IMAGES.prodSlidingLatch,
     galleryImages: [
-      { src: BRAND_IMAGES.prodSlidingLatch, alt: 'Linear Sliding Door Lock S-115 Matte Black' },
+      { src: BRAND_IMAGES.prodSlidingLatch, alt: 'Linear Sliding Door Lock S-115 finish trio' },
       { src: BRAND_IMAGES.prodConcealedHinge, alt: 'Minimalist recessed hardware detail' },
-      { src: BRAND_IMAGES.aboutFinishes, alt: 'PVD finish swatch comparison' },
+      { src: BRAND_IMAGES.heroMortiseLock, alt: 'Matte black door lock profile' },
     ],
     finishes: ['Matte Black', 'Brushed Nickel'],
     defaultFinish: 'Matte Black',
+    attributes: [
+      {
+        id: 'dh-s115-mb',
+        attributeName: 'Finish',
+        attributeValue: 'Matte Black',
+        variantImage: BRAND_IMAGES.prodSlidingLatch,
+        skuSuffix: 'MB',
+        priceDeltaInr: 0,
+      },
+      {
+        id: 'dh-s115-bn',
+        attributeName: 'Finish',
+        attributeValue: 'Brushed Nickel',
+        variantImage: BRAND_IMAGES.prodSmartDeadbolt,
+        skuSuffix: 'BN',
+        priceDeltaInr: 70,
+      },
+    ],
     quickSpec: 'Panel: 32–48mm · Flush Cut: 160x30mm · MOQ: 8 pcs',
     footerMeta: '32–48mm Panel',
     sizes: ['32–42mm Panel', '42–48mm Panel', 'Privacy Thumbturn'],
@@ -391,11 +651,14 @@ export const INITIAL_QUOTES: QuoteRequestRecord[] = [
     tier: 'B2B Dealer',
     tierDetail: 'B2B Dealer (50+ Units)',
     gstin: '27AABCM4829K1Z4',
-    deliveryTarget: 'Andheri West, Mumbai',
-    deliveryEta: '48-Hour Carton Dispatch',
+    deliveryTarget: 'Mumbai, India',
+    deliveryEta: 'B2B Bulk Order',
     summaryText: '120x Apex Window Stay W-180 (BN)',
     status: 'Pending',
-    notes: 'Include 2x PVD finish sample cards and CAD cut-out templates in carton #1.',
+    notes: 'Include 2x PVD finish sample cards and CAD cut-out templates.',
+    currency: 'INR',
+    exchangeRate: 1,
+    taxRate: 18,
     createdAt: '2026-12-15',
     lineItems: [
       {
@@ -420,17 +683,19 @@ export const INITIAL_QUOTES: QuoteRequestRecord[] = [
   },
   {
     id: 'DH-903',
-    customerName: 'Verma Interiors',
-    contactName: 'Rohan Verma',
-    contactInfo: 'rohan@vermainteriors.in',
-    tier: 'Contractor',
-    tierDetail: 'Contractor Slab (10+ Units)',
-    gstin: '07AAACV3312M1ZP',
-    deliveryTarget: 'Gurugram, Delhi NCR',
-    deliveryEta: '48-Hour Site Delivery',
-    summaryText: '18x Vanguard Mortise Handle L-210 (MB)',
+    customerName: 'Al-Futtaim Architectural Exports',
+    contactName: 'Tariq Mansoor',
+    contactInfo: 'procurement@af-hardware.ae',
+    tier: 'B2B Dealer',
+    tierDetail: 'International Export Inquiry (50+ Units)',
+    deliveryTarget: 'Dubai, UAE',
+    deliveryEta: 'Export Quotation',
+    summaryText: '60x Vanguard Mortise Handle L-210 (MB)',
     status: 'Pending',
-    notes: 'Label cartons by Tower B floor levels 4 through 9.',
+    notes: 'Quote in USD for GCC export order with laser-engraved logo option.',
+    currency: 'USD',
+    exchangeRate: 84,
+    taxRate: 0,
     createdAt: '2026-12-14',
     lineItems: [
       {
@@ -438,7 +703,7 @@ export const INITIAL_QUOTES: QuoteRequestRecord[] = [
         name: 'Vanguard Mortise Handle L-210',
         specLabel: 'DH-L210 · 60mm Backset',
         finish: 'Matte Black',
-        qty: 18,
+        qty: 60,
         unitRate: 1850,
         image: BRAND_IMAGES.prodMortiseHandle,
       },
@@ -451,11 +716,14 @@ export const INITIAL_QUOTES: QuoteRequestRecord[] = [
     contactInfo: '+91 98902 11840',
     tier: 'Retail',
     tierDetail: 'Retail Homeowner Pack (1–9 Units)',
-    deliveryTarget: 'Koregaon Park, Pune',
-    deliveryEta: '24-Hour Express Courier',
+    deliveryTarget: 'Pune, India',
+    deliveryEta: 'Retail Quotation',
     summaryText: '2x Delta Pro Deadbolt D-402 (SB)',
     status: 'Quoted',
     notes: 'Include standard 60/70mm installation drilling template.',
+    currency: 'INR',
+    exchangeRate: 1,
+    taxRate: 18,
     createdAt: '2026-12-13',
     lineItems: [
       {
@@ -500,4 +768,20 @@ export const INITIAL_DEALERS: DealerPartner[] = [
 
 export function formatINR(amount: number): string {
   return '₹' + Math.round(amount).toLocaleString('en-IN');
+}
+
+export function formatCurrencyAmount(
+  amountInInr: number,
+  currency: QuoteCurrencyCode = 'INR',
+  exchangeRate = 1
+): string {
+  const cfg = CURRENCY_OPTIONS[currency] ?? CURRENCY_OPTIONS.INR;
+  const safeRate = exchangeRate > 0 ? exchangeRate : cfg.defaultInrPerUnit;
+  const converted = currency === 'INR' ? amountInInr : amountInInr / safeRate;
+  const fractionDigits = currency === 'INR' ? 0 : 2;
+  const formattedNumber = converted.toLocaleString(cfg.locale, {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  });
+  return `${cfg.symbol}${formattedNumber}`;
 }

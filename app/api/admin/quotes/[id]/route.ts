@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/admin-auth';
-import { updateQuote } from '@/lib/db-store';
-import type { QuoteLineItem, QuoteStatus } from '@/lib/hardware-data';
+import { sanitizeImageValue, updateQuote } from '@/lib/db-store';
+import {
+  BRAND_IMAGES,
+  CURRENCY_OPTIONS,
+  type QuoteCurrencyCode,
+  type QuoteLineItem,
+  type QuoteStatus,
+} from '@/lib/hardware-data';
 
 const ALLOWED_STATUSES = new Set<QuoteStatus>(['Pending', 'Quoted', 'Dispatched']);
 
@@ -23,12 +29,18 @@ export async function PATCH(
     const body = (await req.json()) as {
       status?: unknown;
       notes?: unknown;
+      currency?: unknown;
+      exchangeRate?: unknown;
+      taxRate?: unknown;
       lineItems?: unknown;
     };
 
     const updates: {
       status?: QuoteStatus;
       notes?: string;
+      currency?: QuoteCurrencyCode;
+      exchangeRate?: number;
+      taxRate?: number;
       lineItems?: QuoteLineItem[];
     } = {};
 
@@ -41,6 +53,35 @@ export async function PATCH(
 
     if (typeof body.notes === 'string') {
       updates.notes = body.notes.slice(0, 2000);
+    }
+
+    if (typeof body.currency === 'string') {
+      if (!(body.currency in CURRENCY_OPTIONS)) {
+        return NextResponse.json({ error: 'Unsupported currency.' }, { status: 400 });
+      }
+      updates.currency = body.currency as QuoteCurrencyCode;
+    }
+
+    if (body.exchangeRate !== undefined) {
+      const rate = Number(body.exchangeRate);
+      if (!Number.isFinite(rate) || rate <= 0 || rate > 100000) {
+        return NextResponse.json(
+          { error: 'Exchange rate must be a positive number.' },
+          { status: 400 }
+        );
+      }
+      updates.exchangeRate = Number(rate.toFixed(4));
+    }
+
+    if (body.taxRate !== undefined) {
+      const tax = Number(body.taxRate);
+      if (!Number.isFinite(tax) || tax < 0 || tax > 50) {
+        return NextResponse.json(
+          { error: 'Tax rate must be between 0 and 50%.' },
+          { status: 400 }
+        );
+      }
+      updates.taxRate = Number(tax.toFixed(2));
     }
 
     if (Array.isArray(body.lineItems)) {
@@ -56,11 +97,7 @@ export async function PATCH(
           typeof item.finish === 'string' ? item.finish.trim() : 'Matte Black';
         const qty = Number(item.qty);
         const unitRate = Number(item.unitRate);
-        const rawImage = typeof item.image === 'string' ? item.image.trim() : '';
-        const image =
-          rawImage.startsWith('/') || rawImage.startsWith('https://')
-            ? rawImage.slice(0, 500)
-            : '';
+        const image = sanitizeImageValue(item.image, BRAND_IMAGES.heroMortiseLock);
         if (
           sku &&
           name &&
