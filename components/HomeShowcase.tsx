@@ -39,6 +39,12 @@ import {
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { StorefrontShell } from '@/components/StorefrontShell';
 import { HardwareImage } from '@/components/HardwareImage';
+import {
+  MotionItem,
+  MotionReveal,
+  MotionStagger,
+  PRECISION_EASE,
+} from '@/components/MotionReveal';
 
 interface HeroSpotlight {
   tabLabel: string;
@@ -250,9 +256,24 @@ export function HomeShowcase() {
     <StorefrontShell activePage="home">
       {/* Editorial Dark-Contrast Hero Showcase */}
       <section className="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-md md:pt-gutter-lg pb-gutter-lg md:pb-gutter-xl">
-        <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-md sm:p-gutter-lg md:p-gutter-xl lg:p-12 lg:min-h-[680px] grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0.9, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: PRECISION_EASE }}
+          className="relative bg-light-inverse-surface text-light-inverse-on-surface rounded-xl p-gutter-md sm:p-gutter-lg md:p-gutter-xl lg:p-12 lg:min-h-[680px] grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center overflow-hidden"
+        >
+          {/* Ambient radial crimson sheen inside dark hero */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-light-primary/15 blur-3xl"
+          />
           {/* Hero Interactive Carousel Stage — FIRST on mobile, RIGHT on desktop */}
-          <div className="order-1 lg:order-2 lg:col-span-6 w-full">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: PRECISION_EASE }}
+            className="relative z-10 order-1 lg:order-2 lg:col-span-6 w-full"
+          >
             <div
               onMouseEnter={() => setHeroHovered(true)}
               onMouseLeave={() => setHeroHovered(false)}
@@ -266,10 +287,10 @@ export function HomeShowcase() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeSpotlight.sku}
-                    initial={{ opacity: 0.45, scale: 1.03 }}
+                    initial={{ opacity: 0.35, scale: 1.05 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0.4 }}
-                    transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                    exit={{ opacity: 0.35, scale: 0.99 }}
+                    transition={{ duration: 0.45, ease: PRECISION_EASE }}
                     className="relative w-full h-full"
                   >
                     <HardwareImage
@@ -353,11 +374,26 @@ export function HomeShowcase() {
                   })}
                 </div>
               </div>
+              {/* Auto-advance progress line */}
+              <div
+                aria-hidden="true"
+                className="h-[3px] w-full bg-light-inverse-surface/20 overflow-hidden"
+              >
+                {!heroHovered && (
+                  <motion.div
+                    key={`${activeSpotlight.sku}-${heroIdx}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 4.5, ease: 'linear' }}
+                    className="h-full w-full bg-light-primary origin-left"
+                  />
+                )}
+              </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Hero Copy & Controls — SECOND on mobile, LEFT on desktop */}
-          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-gutter-md sm:gap-gutter-lg items-start">
+          <div className="relative z-10 order-2 lg:order-1 lg:col-span-6 flex flex-col gap-gutter-md sm:gap-gutter-lg items-start">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -390,10 +426,15 @@ export function HomeShowcase() {
               towers, and international distributors.
             </motion.p>
 
-            <div className="w-full sm:w-auto grid grid-cols-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-gutter-sm sm:gap-gutter-md">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.48, delay: 0.2, ease: PRECISION_EASE }}
+              className="w-full sm:w-auto grid grid-cols-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-gutter-sm sm:gap-gutter-md"
+            >
               <Link
                 href="/catalogue"
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-transform duration-150 hover:bg-light-primary-container active:scale-95 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-all duration-150 hover:bg-light-primary-container hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
               >
                 <span>Browse Catalogue</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -401,14 +442,19 @@ export function HomeShowcase() {
 
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-transform duration-150 hover:bg-light-surface-container active:scale-95 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-all duration-150 hover:bg-light-surface-container hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
               >
                 <span>All Products</span>
               </Link>
-            </div>
+            </motion.div>
 
             {/* Interactive Hero Product Switcher Tabs */}
-            <div className="w-full pt-gutter-md border-t border-light-on-surface-variant flex flex-col gap-gutter-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.28, ease: PRECISION_EASE }}
+              className="w-full pt-gutter-md border-t border-light-on-surface-variant flex flex-col gap-gutter-sm"
+            >
               <span className="font-mono text-mono-sm text-light-inverse-primary">
                 FEATURED SPOTLIGHT — TAP TO PREVIEW
               </span>
@@ -426,20 +472,27 @@ export function HomeShowcase() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setHeroIdx(idx)}
-                      className={`px-gutter-md py-2 min-h-[40px] rounded-full font-label text-label-sm transition-colors whitespace-nowrap shrink-0 ${
+                      className={`relative px-gutter-md py-2 min-h-[40px] rounded-full font-label text-label-sm transition-colors whitespace-nowrap shrink-0 ${
                         active
-                          ? 'bg-light-surface-container-lowest text-light-on-surface'
+                          ? 'text-light-on-surface'
                           : 'bg-light-on-surface-variant text-light-inverse-on-surface hover:bg-light-primary hover:text-light-on-primary'
                       }`}
                     >
-                      {item.tabLabel}
+                      {active && (
+                        <motion.span
+                          layoutId="hero-spotlight-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-light-surface-container-lowest"
+                        />
+                      )}
+                      <span className="relative z-10">{item.tabLabel}</span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Continuous Engineering Marquee */}
@@ -474,7 +527,7 @@ export function HomeShowcase() {
       {/* Bento Collections Strip */}
       <section id="collections" className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section">
         <div className="flex flex-col gap-gutter-lg">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <MotionReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
             <div>
               <span className="font-mono text-mono-sm text-light-secondary">CORE PRODUCT LINES</span>
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1">
@@ -484,14 +537,15 @@ export function HomeShowcase() {
             <p className="font-body text-body-md text-light-on-surface-variant max-w-md">
               Jump straight to door locksets, casement window stays, or concealed architectural hinges.
             </p>
-          </div>
+          </MotionReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md sm:gap-gutter-lg items-stretch">
+          <MotionStagger className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md sm:gap-gutter-lg items-stretch">
             {/* Bento Card 1: Door Security */}
+            <MotionItem className="flex">
             <a
               href="#catalogue"
               onClick={() => setActiveCategory('locks')}
-              className="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary"
+              className="group w-full bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-all duration-200 hover:-translate-y-1 hover:border-light-primary hover:shadow-lg"
             >
               <div className="order-2 sm:order-1 sm:col-span-7 flex flex-col gap-gutter-xs">
                 <span className="font-mono text-mono-sm text-light-primary">
@@ -521,12 +575,14 @@ export function HomeShowcase() {
                 />
               </div>
             </a>
+            </MotionItem>
 
             {/* Bento Card 2: Window Precision */}
+            <MotionItem className="flex">
             <a
               href="#catalogue"
               onClick={() => setActiveCategory('stays')}
-              className="group bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary"
+              className="group w-full bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center transition-all duration-200 hover:-translate-y-1 hover:border-light-primary hover:shadow-lg"
             >
               <div className="order-2 sm:order-1 sm:col-span-7 flex flex-col gap-gutter-xs">
                 <span className="font-mono text-mono-sm text-light-secondary">
@@ -556,7 +612,8 @@ export function HomeShowcase() {
                 />
               </div>
             </a>
-          </div>
+            </MotionItem>
+          </MotionStagger>
         </div>
       </section>
 
@@ -566,7 +623,7 @@ export function HomeShowcase() {
         className="bg-light-surface-container-low border-y border-light-outline-variant py-section"
       >
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+          <MotionReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-mono text-mono-sm text-light-secondary">
                 INTERACTIVE CATALOGUE
@@ -595,7 +652,7 @@ export function HomeShowcase() {
                 </div>
               </label>
             </div>
-          </div>
+          </MotionReveal>
 
           {/* Dynamic Filter Chips */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-gutter-sm sm:gap-gutter-md">
@@ -666,9 +723,13 @@ export function HomeShowcase() {
                     : product.badgeText ?? 'IN STOCK';
 
                 return (
-                  <article
+                  <motion.article
                     key={product.sku}
-                    className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1.5 hover:border-light-primary"
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{ duration: 0.45, ease: PRECISION_EASE }}
+                    className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1.5 hover:border-light-primary hover:shadow-lg"
                   >
                     <div>
                       <Link
@@ -825,7 +886,7 @@ export function HomeShowcase() {
                         <span>{isAdded ? 'Added' : 'Add to Quote'}</span>
                       </button>
                     </footer>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
@@ -859,7 +920,7 @@ export function HomeShowcase() {
         className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant"
       >
         <div className="flex flex-col gap-gutter-xl">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <MotionReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
             <div>
               <span className="font-mono text-mono-sm text-light-primary">
                 ENGINEERED ADVANTAGE
@@ -872,11 +933,11 @@ export function HomeShowcase() {
               Every mortise lock, friction window stay, and concealed hinge is CNC-machined in
               India and salt-spray tested to international architectural standards.
             </p>
-          </div>
+          </MotionReveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
             {/* Left Feature Spotlight Visual */}
-            <div className="lg:col-span-5 bg-light-inverse-surface text-light-inverse-on-surface rounded-xl overflow-hidden flex flex-col justify-between">
+            <MotionReveal className="lg:col-span-5 bg-light-inverse-surface text-light-inverse-on-surface rounded-xl overflow-hidden flex flex-col justify-between">
               <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <HardwareImage
                   src={BRAND_IMAGES.aboutFinishes}
@@ -912,11 +973,12 @@ export function HomeShowcase() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </MotionReveal>
 
             {/* Right 2x2 Feature Grid */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
-              <article className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary">
+            <MotionStagger className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+              <MotionItem className="flex">
+              <article className="w-full bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-all duration-200 hover:-translate-y-1 hover:border-light-primary hover:shadow-md">
                 <div className="flex items-start justify-between gap-gutter-sm">
                   <div className="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
                     <Shield className="w-5 h-5" aria-hidden="true" />
@@ -933,8 +995,10 @@ export function HomeShowcase() {
                   </p>
                 </div>
               </article>
+              </MotionItem>
 
-              <article className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary">
+              <MotionItem className="flex">
+              <article className="w-full bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-all duration-200 hover:-translate-y-1 hover:border-light-primary hover:shadow-md">
                 <div className="flex items-start justify-between gap-gutter-sm">
                   <div className="w-11 h-11 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0">
                     <AppWindow className="w-5 h-5" aria-hidden="true" />
@@ -951,8 +1015,10 @@ export function HomeShowcase() {
                   </p>
                 </div>
               </article>
+              </MotionItem>
 
-              <article className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary">
+              <MotionItem className="flex">
+              <article className="w-full bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-all duration-200 hover:-translate-y-1 hover:border-light-primary hover:shadow-md">
                 <div className="flex items-start justify-between gap-gutter-sm">
                   <div className="w-11 h-11 rounded-full bg-light-surface-container-highest text-light-on-surface flex items-center justify-center shrink-0">
                     <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
@@ -969,8 +1035,10 @@ export function HomeShowcase() {
                   </p>
                 </div>
               </article>
+              </MotionItem>
 
-              <article className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-200 hover:-translate-y-1 hover:border-light-primary">
+              <MotionItem className="flex">
+              <article className="w-full bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-all duration-200 hover:-translate-y-1 hover:border-light-primary hover:shadow-md">
                 <div className="flex items-start justify-between gap-gutter-sm">
                   <div className="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
                     <Palette className="w-5 h-5" aria-hidden="true" />
@@ -987,15 +1055,17 @@ export function HomeShowcase() {
                   </p>
                 </div>
               </article>
-            </div>
+              </MotionItem>
+            </MotionStagger>
           </div>
         </div>
       </section>
 
       {/* Engineering & Audience Standards */}
       <section id="engineering" className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-          <div className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm h-full">
+        <MotionStagger className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <MotionItem className="h-full">
+          <div className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm h-full transition-all duration-200 hover:-translate-y-1 hover:border-light-primary">
             <div className="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
               <Home className="w-5 h-5" aria-hidden="true" />
             </div>
@@ -1007,8 +1077,10 @@ export function HomeShowcase() {
               coverage.
             </p>
           </div>
+          </MotionItem>
 
-          <div className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm h-full">
+          <MotionItem className="h-full">
+          <div className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm h-full transition-all duration-200 hover:-translate-y-1 hover:border-light-primary">
             <div className="w-11 h-11 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center">
               <Compass className="w-5 h-5" aria-hidden="true" />
             </div>
@@ -1020,8 +1092,10 @@ export function HomeShowcase() {
               projects.
             </p>
           </div>
+          </MotionItem>
 
-          <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full">
+          <MotionItem className="h-full">
+          <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full transition-transform duration-200 hover:-translate-y-1">
             <div className="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
               <Globe className="w-5 h-5" aria-hidden="true" />
             </div>
@@ -1033,7 +1107,8 @@ export function HomeShowcase() {
               tiered wholesale slabs for international distributors.
             </p>
           </div>
-        </div>
+          </MotionItem>
+        </MotionStagger>
       </section>
 
       {/* Global Exports from India Section */}
@@ -1043,7 +1118,7 @@ export function HomeShowcase() {
         className="bg-light-inverse-surface text-light-inverse-on-surface py-section"
       >
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end">
+          <MotionReveal className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end">
             <div className="lg:col-span-7 flex flex-col gap-gutter-sm">
               <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-inverse-primary">
                 <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1088,32 +1163,33 @@ export function HomeShowcase() {
                 </span>
               </div>
             </div>
-          </div>
+          </MotionReveal>
 
           {/* Export Regions Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+          <MotionStagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md" staggerDelay={0.06}>
             {EXPORT_MARKETS.map((market) => (
-              <article
-                key={market.region}
-                className="rounded-lg border border-light-on-surface-variant bg-light-surface-container-lowest/5 p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-light-primary transition-colors"
-              >
-                <div className="flex flex-col gap-gutter-xs">
-                  <span className="font-mono text-mono-sm text-light-inverse-primary">
-                    {market.standard}
-                  </span>
-                  <h3 className="font-headline text-title-lg text-light-inverse-on-surface">
-                    {market.region}
-                  </h3>
-                  <p className="font-mono text-mono-sm text-light-inverse-on-surface/75">
-                    {market.countries}
+              <MotionItem key={market.region} className="h-full">
+                <article
+                  className="h-full rounded-lg border border-light-on-surface-variant bg-light-surface-container-lowest/5 p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-light-primary hover:-translate-y-1 transition-all duration-200"
+                >
+                  <div className="flex flex-col gap-gutter-xs">
+                    <span className="font-mono text-mono-sm text-light-inverse-primary">
+                      {market.standard}
+                    </span>
+                    <h3 className="font-headline text-title-lg text-light-inverse-on-surface">
+                      {market.region}
+                    </h3>
+                    <p className="font-mono text-mono-sm text-light-inverse-on-surface/75">
+                      {market.countries}
+                    </p>
+                  </div>
+                  <p className="font-body text-body-md text-light-inverse-on-surface/85 text-pretty">
+                    {market.detail}
                   </p>
-                </div>
-                <p className="font-body text-body-md text-light-inverse-on-surface/85 text-pretty">
-                  {market.detail}
-                </p>
-              </article>
+                </article>
+              </MotionItem>
             ))}
-          </div>
+          </MotionStagger>
 
           {/* Export Capability Strip */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-on-surface-variant">
@@ -1181,7 +1257,7 @@ export function HomeShowcase() {
       {/* Project Installations & Testimonials */}
       <section className="bg-light-surface-container-low border-y border-light-outline-variant py-section">
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <MotionReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
             <div>
               <span className="font-mono text-mono-sm text-light-secondary">PROVEN ON SITE</span>
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1">
@@ -1191,10 +1267,11 @@ export function HomeShowcase() {
             <span className="font-mono text-mono-sm text-light-on-surface-variant">
               4.9 / 5.0 ACROSS 350+ PARTNERS
             </span>
-          </div>
+          </MotionReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-            <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <MotionStagger className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <MotionItem className="h-full">
+            <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-all duration-200 hover:-translate-y-1 hover:border-light-primary">
               <p className="font-body text-body-md text-light-on-surface text-pretty">
                 &ldquo;We specified 140 sets of Vanguard Mortise Locks and Apex Window Stays for our
                 Worli residential tower. Every PVD Matte Black piece matched identically.&rdquo;
@@ -1206,8 +1283,10 @@ export function HomeShowcase() {
                 </p>
               </div>
             </article>
+            </MotionItem>
 
-            <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <MotionItem className="h-full">
+            <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-all duration-200 hover:-translate-y-1 hover:border-light-primary">
               <p className="font-body text-body-md text-light-on-surface text-pretty">
                 &ldquo;Their 304 stainless friction stays hold heavy double-glazed casement windows
                 steady even during coastal gusts. Zero callbacks in three years.&rdquo;
@@ -1219,8 +1298,10 @@ export function HomeShowcase() {
                 </p>
               </div>
             </article>
+            </MotionItem>
 
-            <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <MotionItem className="h-full">
+            <article className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-all duration-200 hover:-translate-y-1 hover:border-light-primary">
               <p className="font-body text-body-md text-light-on-surface text-pretty">
                 &ldquo;Consistent PVD finish calibration and clean showroom display boards make
                 DELTAHARDWARE our fastest-moving Indian architectural hardware export line.&rdquo;
@@ -1232,7 +1313,8 @@ export function HomeShowcase() {
                 </p>
               </div>
             </article>
-          </div>
+            </MotionItem>
+          </MotionStagger>
         </div>
       </section>
 
@@ -1305,7 +1387,7 @@ export function HomeShowcase() {
         className="bg-light-surface-container border-t border-light-outline-variant py-section"
       >
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <MotionReveal className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div className="lg:col-span-5 flex flex-col gap-gutter-sm">
               <span className="font-mono text-mono-sm text-light-secondary">
                 DIRECT QUOTATION DESK
@@ -1403,7 +1485,7 @@ export function HomeShowcase() {
                 </button>
               </div>
             </form>
-          </div>
+          </MotionReveal>
         </div>
       </section>
     </StorefrontShell>

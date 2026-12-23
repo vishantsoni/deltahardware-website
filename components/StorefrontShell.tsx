@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Mail, Menu, Phone, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from 'motion/react';
 import {
   BRAND_IMAGES,
   buildEmailHref,
@@ -37,6 +37,13 @@ export function StorefrontShell({
   const [submittingQuote, setSubmittingQuote] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [submittedQuoteId, setSubmittedQuoteId] = useState<string | null>(null);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -75,9 +82,10 @@ export function StorefrontShell({
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col">
       {/* Sticky Architectural Header */}
-      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <header className="sticky top-0 z-40 bg-light-surface/95 backdrop-blur-md border-b border-light-outline-variant">
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-gutter-md">
           <Link
             href="/"
@@ -159,9 +167,15 @@ export function StorefrontShell({
             >
               <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Quote Tray</span>
-              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-mono text-mono-sm tabular-nums">
+              <motion.span
+                key={trayItems.length}
+                initial={{ scale: 0.72 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 20 }}
+                className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-mono text-mono-sm tabular-nums"
+              >
                 {trayItems.length}
-              </span>
+              </motion.span>
             </button>
 
             <button
@@ -174,6 +188,12 @@ export function StorefrontShell({
             </button>
           </div>
         </div>
+        {/* Subtle Scroll Progress Hairline */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: smoothProgress }}
+          className="h-[2px] w-full bg-light-primary origin-left"
+        />
       </header>
 
       <main id="top" className="flex-1">
@@ -501,5 +521,6 @@ export function StorefrontShell({
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }
