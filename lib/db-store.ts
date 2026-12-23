@@ -6,6 +6,7 @@ import {
   DealerPartner,
   DealerStatus,
   DealerTier,
+  DEFAULT_CONTACT_SETTINGS,
   FinishName,
   HardwareCategory,
   HardwareProduct,
@@ -19,6 +20,7 @@ import {
   QuoteLineItem,
   QuoteRequestRecord,
   QuoteStatus,
+  SiteContactSettings,
   slugifyCategory,
   StockStatus,
 } from '@/lib/hardware-data';
@@ -37,6 +39,7 @@ interface MemoryStore {
   products: HardwareProduct[];
   quotes: QuoteRequestRecord[];
   dealers: DealerPartner[];
+  contactSettings: SiteContactSettings;
   adminUsers: AdminUserRecord[];
 }
 
@@ -51,6 +54,7 @@ function getMemoryStore(): MemoryStore {
       products: structuredClone(INITIAL_PRODUCTS),
       quotes: structuredClone(INITIAL_QUOTES),
       dealers: structuredClone(INITIAL_DEALERS),
+      contactSettings: { ...DEFAULT_CONTACT_SETTINGS },
       adminUsers: [],
     };
   }
@@ -1196,5 +1200,68 @@ export async function createFirstAdminUser(input: {
     }
     console.error('MySQL createFirstAdminUser error:', error);
     throw new Error('Failed to register admin account', { cause: error });
+  }
+}
+
+// ─── Site Contact Settings ───────────────────────────────────────────────────
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_PATTERN = /^\+?[\d\s\-()]{6,30}$/;
+
+export async function getContactSettings(): Promise<SiteContactSettings> {
+  if (!isMysqlConfigured()) {
+    return { ...getMemoryStore().contactSettings };
+  }
+  try {
+    const pool = await ensureMysqlReady();
+    const [rows] = await pool.execute<mysql.RowDataPacket[]>(
+      "SELECT email, phone FROM site_settings WHERE setting_key = 'contact' LIMIT 1"
+    );
+    if (rows.length === 0) {
+      return { ...DEFAULT_CONTACT_SETTINGS };
+    }
+    return {
+      email: String(rows[0].email || DEFAULT_CONTACT_SETTINGS.email),
+      phone: String(rows[0].phone || DEFAULT_CONTACT_SETTINGS.phone),
+    };
+  } catch (error) {
+    console.error('MySQL getContactSettings error:', error);
+    throw new Error('Failed to load contact settings', { cause: error });
+  }
+}
+
+export async function updateContactSettings(input: {
+  email: string;
+  phone: string;
+}): Promise<SiteContactSettings> {
+  const email = input.email.trim().slice(0, 190);
+  const phone = input.phone.trim().slice(0, 40);
+
+  if (!EMAIL_PATTERN.test(email)) {
+    throw new Error('INVALID_EMAIL');
+  }
+  if (!PHONE_PATTERN.test(phone)) {
+    throw new Error('INVALID_PHONE');
+  }
+
+  const nextSettings: SiteContactSettings = { email, phone };
+
+  if (!isMysqlConfigured()) {
+    getMemoryStore().contactSettings = nextSettings;
+    return { ...nextSettings };
+  }
+
+  try {
+    const pool = await ensureMysqlReady();
+    await pool.execute(
+      `INSERT INTO site_settings (setting_key, email, phone)
+       VALUES ('contact', ?, ?)
+       ON DUPLICATE KEY UPDATE email = VALUES(email), phone = VALUES(phone)`,
+      [nextSettings.email, nextSettings.phone]
+    );
+    return nextSettings;
+  } catch (error) {
+    console.error('MySQL updateContactSettings error:', error);
+    throw new Error('Failed to update contact settings', { cause: error });
   }
 }

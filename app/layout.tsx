@@ -113,6 +113,18 @@ export default function RootLayout({
         url: siteUrl,
         logo: `${siteUrl}${SITE_OG_IMAGE}`,
         description: DEFAULT_SEO_DESCRIPTION,
+        email: 'contact@deltahardware.in',
+        telephone: '+91-98085-87427',
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: '+91-98085-87427',
+            email: 'contact@deltahardware.in',
+            contactType: 'sales',
+            areaServed: 'Worldwide',
+            availableLanguage: ['English', 'Hindi'],
+          },
+        ],
         address: {
           '@type': 'PostalAddress',
           addressCountry: 'IN',

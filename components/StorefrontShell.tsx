@@ -2,9 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FileText, Menu, X } from 'lucide-react';
+import { FileText, Mail, Menu, Phone, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BRAND_IMAGES } from '@/lib/hardware-data';
+import {
+  BRAND_IMAGES,
+  buildEmailHref,
+  buildPhoneHref,
+} from '@/lib/hardware-data';
 import { useDeltaHardware } from '@/components/DeltaHardwareProvider';
 import { HardwareImage } from '@/components/HardwareImage';
 
@@ -18,6 +22,7 @@ export function StorefrontShell({
   children,
 }: StorefrontShellProps) {
   const {
+    contactSettings,
     trayItems,
     isQuoteModalOpen,
     openQuoteModal,
@@ -143,12 +148,6 @@ export function StorefrontShell({
             >
               Request Quote
             </Link>
-            <Link
-              href="/admin"
-              className="font-label text-label-lg text-light-secondary hover:text-light-primary whitespace-nowrap shrink-0 transition-colors duration-150"
-            >
-              Admin
-            </Link>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-gutter-sm shrink-0">
@@ -222,14 +221,30 @@ export function StorefrontShell({
             </div>
           </div>
 
-          <div className="pt-gutter-md border-t border-light-on-surface-variant/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
-            <p className="font-body text-body-md text-light-inverse-on-surface/80">
-              Architectural Locks, Window Stays &amp; Hinges · Exporting Worldwide from India
-            </p>
+          <div className="pt-gutter-md border-t border-light-on-surface-variant/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-x-gutter-lg gap-y-2 text-body-md">
+              <a
+                href={buildEmailHref(contactSettings.email)}
+                className="inline-flex items-center gap-2 text-light-inverse-on-surface/90 hover:text-light-inverse-primary transition-colors"
+              >
+                <Mail className="w-4 h-4 shrink-0 text-light-inverse-primary" aria-hidden="true" />
+                <span>{contactSettings.email}</span>
+              </a>
+              <a
+                href={buildPhoneHref(contactSettings.phone)}
+                className="inline-flex items-center gap-2 text-light-inverse-on-surface/90 hover:text-light-inverse-primary transition-colors"
+              >
+                <Phone className="w-4 h-4 shrink-0 text-light-inverse-primary" aria-hidden="true" />
+                <span className="tabular-nums">{contactSettings.phone}</span>
+              </a>
+            </div>
             <p className="font-mono text-mono-sm text-light-inverse-on-surface/90">
               Designed by <span className="text-light-inverse-primary">GTS — Ganesh Tech Solution</span>
             </p>
           </div>
+          <p className="font-body text-body-md text-light-inverse-on-surface/75 -mt-gutter-sm">
+            Architectural Locks, Window Stays &amp; Hinges · Exporting Worldwide from India
+          </p>
         </div>
       </footer>
 
@@ -462,16 +477,9 @@ export function StorefrontShell({
                   <Link
                     href="/#quote-desk"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="font-label text-label-lg text-light-on-surface min-h-[48px] flex items-center border-b border-light-outline-variant"
+                    className="font-label text-label-lg text-light-on-surface min-h-[48px] flex items-center"
                   >
                     Request Quote
-                  </Link>
-                  <Link
-                    href="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="font-label text-label-lg text-light-secondary min-h-[48px] flex items-center"
-                  >
-                    Admin Console
                   </Link>
                 </nav>
               </div>

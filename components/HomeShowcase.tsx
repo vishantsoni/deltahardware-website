@@ -16,7 +16,9 @@ import {
   Home,
   Layers,
   Lock,
+  Mail,
   Palette,
+  Phone,
   Search,
   SearchX,
   Send,
@@ -27,6 +29,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_IMAGES,
+  buildEmailHref,
+  buildPhoneHref,
   FINISH_COLOR_CLASS,
   FinishName,
   HardwareProduct,
@@ -126,7 +130,7 @@ const EXPORT_MARKETS = [
 ];
 
 export function HomeShowcase() {
-  const { categories, products, addToTray, submitInlineQuote } = useDeltaHardware();
+  const { categories, products, contactSettings, addToTray, submitInlineQuote } = useDeltaHardware();
 
   // Hero Carousel State
   const [heroIdx, setHeroIdx] = useState(0);
@@ -1313,6 +1317,22 @@ export function HomeShowcase() {
                 Whether ordering for one home or a 200-window commercial site, submit your list for
                 fast retail or dealer pricing.
               </p>
+              <div className="pt-gutter-sm flex flex-col gap-2 text-body-md">
+                <a
+                  href={buildEmailHref(contactSettings.email)}
+                  className="inline-flex items-center gap-2.5 text-light-on-surface hover:text-light-primary transition-colors w-fit"
+                >
+                  <Mail className="w-4 h-4 shrink-0 text-light-primary" aria-hidden="true" />
+                  <span>{contactSettings.email}</span>
+                </a>
+                <a
+                  href={buildPhoneHref(contactSettings.phone)}
+                  className="inline-flex items-center gap-2.5 text-light-on-surface hover:text-light-primary transition-colors w-fit"
+                >
+                  <Phone className="w-4 h-4 shrink-0 text-light-primary" aria-hidden="true" />
+                  <span className="tabular-nums">{contactSettings.phone}</span>
+                </a>
+              </div>
             </div>
 
             <form

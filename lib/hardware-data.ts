@@ -157,6 +157,33 @@ export const BRAND_IMAGES = {
   prodSlidingLatch: '/assets/hardware/pvd_finishes_lab.jpg',
 };
 
+export interface SiteContactSettings {
+  email: string;
+  phone: string;
+}
+
+export const DEFAULT_CONTACT_SETTINGS: SiteContactSettings = {
+  email: 'contact@deltahardware.in',
+  phone: '+91 98085 87427',
+};
+
+export function buildPhoneHref(phone: string): string {
+  const cleaned = phone.replace(/[^\d+]/g, '');
+  return cleaned ? `tel:${cleaned}` : 'tel:+919808587427';
+}
+
+export function buildEmailHref(email: string): string {
+  const cleaned = email.trim();
+  return cleaned ? `mailto:${cleaned}` : 'mailto:contact@deltahardware.in';
+}
+
+export const CONTACT_INFO = {
+  email: DEFAULT_CONTACT_SETTINGS.email,
+  emailHref: buildEmailHref(DEFAULT_CONTACT_SETTINGS.email),
+  phone: DEFAULT_CONTACT_SETTINGS.phone,
+  phoneHref: buildPhoneHref(DEFAULT_CONTACT_SETTINGS.phone),
+} as const;
+
 export const INITIAL_CATEGORIES: HardwareCategory[] = [
   {
     slug: 'locks',
@@ -628,10 +655,7 @@ export const INITIAL_PRODUCTS: HardwareProduct[] = [
   },
 ];
 
-export const INITIAL_TRAY_ITEMS: QuoteTrayItem[] = [
-  { sku: 'DH-M90', name: 'Delta Sovereign Mortise Lock', finish: 'Matte Black', qty: 2 },
-  { sku: 'DH-W180', name: 'Apex Window Stay W-180', finish: 'Brushed Nickel', qty: 8 },
-];
+export const INITIAL_TRAY_ITEMS: QuoteTrayItem[] = [];
 
 export const INITIAL_QUOTES: QuoteRequestRecord[] = [
   {

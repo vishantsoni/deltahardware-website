@@ -12,6 +12,7 @@ import React, {
 import {
   DealerPartner,
   DealerTier,
+  DEFAULT_CONTACT_SETTINGS,
   HardwareCategory,
   HardwareProduct,
   INITIAL_CATEGORIES,
@@ -21,9 +22,10 @@ import {
   QuoteRequestRecord,
   QuoteStatus,
   QuoteTrayItem,
+  SiteContactSettings,
 } from '@/lib/hardware-data';
 
-const TRAY_STORAGE_KEY = 'deltahardware_tray_v1';
+const TRAY_STORAGE_KEY = 'deltahardware_tray_v2';
 
 let memoryTraySnapshot: QuoteTrayItem[] | null = null;
 const trayListeners = new Set<() => void>();
@@ -101,6 +103,7 @@ export interface ProductUpsertPayload {
 interface DeltaHardwareContextValue {
   categories: HardwareCategory[];
   products: HardwareProduct[];
+  contactSettings: SiteContactSettings;
   trayItems: QuoteTrayItem[];
   quotes: QuoteRequestRecord[];
   dealers: DealerPartner[];
@@ -131,6 +134,7 @@ interface DeltaHardwareContextValue {
   refreshAdminData: (tokenOverride?: string) => Promise<void>;
   addCategory: (input: { label: string; description?: string }) => Promise<void>;
   deleteCategory: (slug: string) => Promise<void>;
+  updateContactSettings: (input: SiteContactSettings) => Promise<void>;
   toggleProductStock: (sku: string) => Promise<void>;
   deleteProduct: (sku: string) => Promise<void>;
   addProduct: (input: ProductUpsertPayload) => Promise<void>;
@@ -180,6 +184,9 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
   const [categories, setCategories] =
     useState<HardwareCategory[]>(INITIAL_CATEGORIES);
   const [products, setProducts] = useState<HardwareProduct[]>(INITIAL_PRODUCTS);
+  const [contactSettings, setContactSettings] = useState<SiteContactSettings>(
+    DEFAULT_CONTACT_SETTINGS
+  );
   const [quotes, setQuotes] = useState<QuoteRequestRecord[]>([]);
   const [dealers, setDealers] = useState<DealerPartner[]>([]);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
@@ -194,29 +201,47 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     setupRequired: false,
   });
 
-  // Load live product catalog & categories from MySQL API on mount
+  // Load live product catalog, categories, and contact settings from MySQL API on mount
   useEffect(() => {
     let active = true;
     const loadCatalog = async () => {
       try {
-        const res = await fetch('/api/products', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          products?: HardwareProduct[];
-          categories?: HardwareCategory[];
-        };
-        if (active && Array.isArray(data.products) && data.products.length > 0) {
-          setProducts(data.products);
+        const [productsRes, settingsRes] = await Promise.all([
+          fetch('/api/products', { cache: 'no-store' }),
+          fetch('/api/settings', { cache: 'no-store' }),
+        ]);
+
+        if (productsRes.ok) {
+          const data = (await productsRes.json()) as {
+            products?: HardwareProduct[];
+            categories?: HardwareCategory[];
+          };
+          if (active && Array.isArray(data.products) && data.products.length > 0) {
+            setProducts(data.products);
+          }
+          if (
+            active &&
+            Array.isArray(data.categories) &&
+            data.categories.length > 0
+          ) {
+            setCategories(data.categories);
+          }
         }
-        if (
-          active &&
-          Array.isArray(data.categories) &&
-          data.categories.length > 0
-        ) {
-          setCategories(data.categories);
+
+        if (settingsRes.ok) {
+          const sData = (await settingsRes.json()) as {
+            contactSettings?: SiteContactSettings;
+          };
+          if (
+            active &&
+            sData.contactSettings?.email &&
+            sData.contactSettings?.phone
+          ) {
+            setContactSettings(sData.contactSettings);
+          }
         }
       } catch {
-        // Keep initial fallback catalog on network failure
+        // Keep initial fallback catalog and contact details on network failure
       }
     };
     void loadCatalog();
@@ -313,10 +338,14 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
           products: HardwareProduct[];
           quotes: QuoteRequestRecord[];
           dealers: DealerPartner[];
+          contactSettings?: SiteContactSettings;
         };
         setAdminUser(data.admin);
         if (Array.isArray(data.categories) && data.categories.length > 0) {
           setCategories(data.categories);
+        }
+        if (data.contactSettings?.email && data.contactSettings?.phone) {
+          setContactSettings(data.contactSettings);
         }
         setProducts(data.products);
         setQuotes(data.quotes);
@@ -489,6 +518,23 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     [authFetch]
   );
 
+  const updateContactSettings = useCallback(
+    async (input: SiteContactSettings) => {
+      const res = await authFetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, 'Unable to update contact details.')
+        );
+      }
+      const data = (await res.json()) as { contactSettings: SiteContactSettings };
+      setContactSettings(data.contactSettings);
+    },
+    [authFetch]
+  );
+
   const toggleProductStock = useCallback(
     async (sku: string) => {
       const res = await authFetch(
@@ -644,6 +690,7 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     () => ({
       categories,
       products,
+      contactSettings,
       trayItems,
       quotes,
       dealers,
@@ -666,6 +713,7 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       refreshAdminData,
       addCategory,
       deleteCategory,
+      updateContactSettings,
       toggleProductStock,
       deleteProduct,
       addProduct,
@@ -678,6 +726,7 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
     [
       categories,
       products,
+      contactSettings,
       trayItems,
       quotes,
       dealers,
@@ -700,6 +749,7 @@ export function DeltaHardwareProvider({ children }: { children: React.ReactNode 
       refreshAdminData,
       addCategory,
       deleteCategory,
+      updateContactSettings,
       toggleProductStock,
       deleteProduct,
       addProduct,

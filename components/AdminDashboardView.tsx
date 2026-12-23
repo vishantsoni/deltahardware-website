@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FolderPlus, Layers, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Check, FolderPlus, Layers, Mail, Pencil, Phone, Plus, Search, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_IMAGES,
@@ -32,9 +32,11 @@ export function AdminDashboardView() {
     categories,
     products,
     quotes,
+    contactSettings,
     adminLoading,
     addCategory,
     deleteCategory,
+    updateContactSettings,
     toggleProductStock,
     deleteProduct,
     addProduct,
@@ -51,6 +53,16 @@ export function AdminDashboardView() {
   const [newCatDesc, setNewCatDesc] = useState('');
   const [savingCategory, setSavingCategory] = useState(false);
   const [categoryError, setCategoryError] = useState<string | null>(null);
+
+  // Storefront contact details state
+  const [contactEmailDraft, setContactEmailDraft] = useState<string | null>(null);
+  const [contactPhoneDraft, setContactPhoneDraft] = useState<string | null>(null);
+  const [savingContact, setSavingContact] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [contactSaved, setContactSaved] = useState(false);
+
+  const contactEmail = contactEmailDraft ?? contactSettings.email;
+  const contactPhone = contactPhoneDraft ?? contactSettings.phone;
 
   // Add / Edit Product modal state
   const [productModalOpen, setProductModalOpen] = useState(false);
@@ -176,6 +188,29 @@ export function AdminDashboardView() {
       );
     } finally {
       setBusyKey(null);
+    }
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactEmail.trim() || !contactPhone.trim()) return;
+    setContactError(null);
+    setContactSaved(false);
+    setSavingContact(true);
+    try {
+      await updateContactSettings({
+        email: contactEmail.trim(),
+        phone: contactPhone.trim(),
+      });
+      setContactEmailDraft(null);
+      setContactPhoneDraft(null);
+      setContactSaved(true);
+    } catch (err) {
+      setContactError(
+        err instanceof Error ? err.message : 'Unable to update contact details.'
+      );
+    } finally {
+      setSavingContact(false);
     }
   };
 
@@ -473,6 +508,102 @@ export function AdminDashboardView() {
               );
             })}
           </div>
+        </section>
+      )}
+
+      {/* Storefront Contact Details Manager */}
+      {navView !== 'quotes' && (
+        <section
+          id="contact-settings-section"
+          className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden flex flex-col"
+        >
+          <div className="p-gutter-lg border-b border-light-outline-variant">
+            <h2 className="font-headline text-title-lg text-light-on-surface flex items-center gap-2">
+              <Phone className="w-5 h-5 text-light-primary" aria-hidden="true" />
+              <span>Storefront Contact Details</span>
+            </h2>
+            <p className="font-body text-body-md text-light-on-surface-variant">
+              Update the official email and phone number shown in the website footer and Direct Quotation Desk.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleContactSubmit}
+            className="p-gutter-lg flex flex-col gap-gutter-md"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm text-light-on-surface inline-flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5 text-light-secondary" aria-hidden="true" />
+                  <span>Contact Email</span>
+                </span>
+                <input
+                  required
+                  type="email"
+                  maxLength={190}
+                  value={contactEmail}
+                  onChange={(e) => {
+                    setContactEmailDraft(e.target.value);
+                    setContactSaved(false);
+                  }}
+                  placeholder="contact@deltahardware.in"
+                  className="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm text-light-on-surface inline-flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-light-secondary" aria-hidden="true" />
+                  <span>Phone / WhatsApp Number</span>
+                </span>
+                <input
+                  required
+                  type="tel"
+                  maxLength={40}
+                  value={contactPhone}
+                  onChange={(e) => {
+                    setContactPhoneDraft(e.target.value);
+                    setContactSaved(false);
+                  }}
+                  placeholder="+91 98085 87427"
+                  className="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2.5 text-body-md text-light-on-surface tabular-nums placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                />
+              </label>
+            </div>
+
+            {contactError && (
+              <div
+                role="alert"
+                className="rounded-lg bg-light-error-container text-light-on-error-container px-gutter-md py-2 text-body-md"
+              >
+                {contactError}
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              {contactSaved ? (
+                <span
+                  role="status"
+                  className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-secondary"
+                >
+                  <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Contact details updated live across the website.</span>
+                </span>
+              ) : (
+                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                  Saved securely in MySQL
+                </span>
+              )}
+
+              <button
+                type="submit"
+                disabled={savingContact}
+                className="inline-flex items-center justify-center gap-1.5 px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors whitespace-nowrap disabled:opacity-60 self-start sm:self-auto"
+              >
+                <span>{savingContact ? 'Saving...' : 'Save Contact Details'}</span>
+              </button>
+            </div>
+          </form>
         </section>
       )}
 

@@ -1,6 +1,7 @@
 import mysql from 'mysql2/promise';
 import {
   BRAND_IMAGES,
+  DEFAULT_CONTACT_SETTINGS,
   INITIAL_CATEGORIES,
   INITIAL_DEALERS,
   INITIAL_PRODUCTS,
@@ -141,6 +142,15 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
       monthly_cartons VARCHAR(60) NOT NULL DEFAULT '0 cartons',
       status ENUM('Active', 'Pending') NOT NULL DEFAULT 'Active',
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      setting_key VARCHAR(64) NOT NULL PRIMARY KEY,
+      email VARCHAR(190) NOT NULL,
+      phone VARCHAR(40) NOT NULL,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
@@ -291,6 +301,12 @@ async function runSchemaAndSeed(pool: mysql.Pool): Promise<void> {
       );
     }
   }
+
+  await pool.execute(
+    `INSERT IGNORE INTO site_settings (setting_key, email, phone)
+     VALUES ('contact', ?, ?)`,
+    [DEFAULT_CONTACT_SETTINGS.email, DEFAULT_CONTACT_SETTINGS.phone]
+  );
 }
 
 export async function ensureMysqlReady(): Promise<mysql.Pool> {

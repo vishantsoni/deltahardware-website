@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/admin-auth';
 import {
+  getContactSettings,
   listCategories,
   listDealers,
   listProducts,
@@ -16,12 +17,14 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const [categories, products, quotes, dealers] = await Promise.all([
-      listCategories(),
-      listProducts(),
-      listQuotes(),
-      listDealers(),
-    ]);
+    const [categories, products, quotes, dealers, contactSettings] =
+      await Promise.all([
+        listCategories(),
+        listProducts(),
+        listQuotes(),
+        listDealers(),
+        getContactSettings(),
+      ]);
 
     return NextResponse.json({
       admin: { email: admin.sub, name: admin.name },
@@ -29,6 +32,7 @@ export async function GET(req: NextRequest) {
       products,
       quotes,
       dealers,
+      contactSettings,
     });
   } catch (error) {
     console.error('GET /api/admin/overview failed:', error);
